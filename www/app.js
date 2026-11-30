@@ -84,8 +84,8 @@ function periodHistoryLabel(start,end){
 function renderStats(){
  const {starts,avg,period,durations}=cycleStats();
  const measuredCycleCount=Math.max(0,starts.length-1);
- $('#avgCycle').textContent=starts.length?avg:'—';
- $('#avgCycleUnit').textContent=starts.length?(measuredCycleCount?'วัน · จากบันทึกจริง':'วัน · ตั้งค่าไว้'):'วัน';
+ $('#avgCycle').textContent=measuredCycleCount?avg:'—';
+ $('#avgCycleUnit').textContent=measuredCycleCount?'วัน · บันทึกจริง':starts.length?'รอรอบถัดไป':'วัน';
  $('#avgPeriod').textContent=starts.length?period:'—';
  $('#avgPeriodUnit').textContent=starts.length?(durations.length?'วัน · บันทึกจริง':'วัน · ตั้งค่าไว้'):'วัน';
  const latest=measuredCycleCount?Math.round((fromKey(starts.at(-1))-fromKey(starts.at(-2)))/86400000):null;
