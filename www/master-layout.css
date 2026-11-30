@@ -170,3 +170,17 @@ body.note-editing .master-note{left:7%!important;top:30%!important;width:86%!imp
 .master-end-period{position:absolute;left:5%;top:24.4%;width:37%;height:2.9%;z-index:7;border:1px solid #e64c7c;border-radius:999px;background:#fffaf6;color:#8c2444;font:700 clamp(9px,2.5vw,12px)/1 'Noto Sans Thai',system-ui,sans-serif;box-shadow:0 2px 6px #9b315525}
 .master-end-period[hidden]{display:none!important}
 #endOnSelected{width:100%;margin:3px 0 9px;padding:9px}
+
+/* The selected calendar day has explicit yes/no start and end decisions. */
+.calendar-screen .selected-day{top:70.3%!important;height:18.5%!important;padding:2.2% 4%!important;overflow:auto!important}
+.calendar-screen .selected-day>strong{display:block;font-size:clamp(13px,3.6vw,17px)!important;line-height:1.25}
+.calendar-screen .day-summary,.calendar-screen .day-forecast{font-size:clamp(10px,2.65vw,12px);line-height:1.2;margin:2px 0;color:#8c5a6a}
+.calendar-screen .day-forecast{color:#b03c64;font-weight:700}
+.calendar-screen #editSelected{font-size:clamp(10px,2.6vw,12px);padding:5px 9px;margin-top:3px}
+.period-decision{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:4px 0;font-size:clamp(11px,2.8vw,13px);font-weight:700;color:#842341}
+.period-decision>span{flex:1;min-width:0}
+.decision-buttons{display:flex;gap:3px;flex:none}
+.decision-buttons button{min-width:40px;min-height:28px;padding:2px 6px;border:1px solid #e8a6b9;border-radius:999px;background:#fffaf6;color:#8c2444;font-weight:700;font-family:inherit;font-size:inherit;cursor:pointer}
+.decision-buttons button.chosen{background:#ee4f7c;color:#fff;border-color:#df3e71}
+.period-dialog-date{margin:0 0 7px;color:#8c2444;font-weight:700}
+.period-decision-list{margin:5px 0 10px}
