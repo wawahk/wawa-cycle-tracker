@@ -41,7 +41,7 @@ function savePeriodChoice(kind,yes){
  if(kind==='start'){
   if(yes){
    const log=dayLog(key);log.startDate=key;log.period=true;data.logs[key]=log;
-  }else{
+  }else if(hasStartOn(key)){
    const next=cycleStarts().find(start=>start>key);
    for(const log of Object.values(data.logs)){
     if(log?.startDate===key)log.startDate='';
