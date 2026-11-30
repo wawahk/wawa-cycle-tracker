@@ -149,3 +149,14 @@ html,body{height:100%;overflow:hidden!important;overscroll-behavior:none!importa
 .stats-screen>.master-settings{position:absolute!important;left:71%!important;right:auto!important;top:17.1%!important;width:24%!important;height:4.7%!important;aspect-ratio:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0 3px!important;border:2px solid #e64c7c!important;border-radius:999px!important;background:#fffaf6!important;color:#8c2444!important;font:800 clamp(10px,2.8vw,13px)/1 'Noto Sans Thai',system-ui,sans-serif!important;box-shadow:0 2px 8px #9b315525!important;z-index:6!important;white-space:nowrap!important}
 body.note-editing .master-symptoms,body.note-editing .master-moods,body.note-editing .master-flow,body.note-editing .master-calendar,body.note-editing .master-save,body.note-editing .master-period-hit,body.note-editing .bottom-nav{display:none!important}
 body.note-editing .master-note{left:7%!important;top:30%!important;width:86%!important;height:20%!important;padding:10px 12px!important;border:2px solid #e64c7c!important;border-radius:18px!important;outline:none!important;background:#fffaf6!important;box-shadow:0 6px 18px #9b315525!important;color:#5a3442!important;font-size:clamp(15px,4vw,19px)!important;line-height:1.5!important;z-index:80!important;overflow:auto!important}
+
+/* Actual and configured values are distinct; the first completed period has a full date range. */
+.stats-screen .stat small{top:81%!important;font-size:clamp(8px,2.05vw,10px)!important;white-space:nowrap!important}
+.stats-screen .cycle-row{display:flex!important;justify-content:space-between!important;gap:4px!important;padding:0 6%!important}
+.stats-screen .cycle-row span{min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.stats-screen .cycle-row strong{flex:none!important;font-size:inherit!important;white-space:nowrap!important}
+.stats-screen .cycle-wait{max-width:85%;line-height:1.5;background:rgba(255,250,246,.86);padding:10px 6px;border-radius:13px}
+.stats-screen .cycle-single{width:85%;display:flex;flex-direction:column;align-items:center;gap:5px;line-height:1.2}
+.stats-screen .cycle-single strong{color:#992d53;font-size:clamp(19px,5vw,25px)}
+.stats-screen .cycle-single-bar{width:60%;height:10px;border-radius:10px;background:linear-gradient(90deg,#f6b7cc,#e64c7c)}
+.stats-screen .cycle-single small{font-size:clamp(9px,2.3vw,11px)}

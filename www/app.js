@@ -32,7 +32,49 @@ function renderCalendar(){const year=shownMonth.getFullYear(),month=shownMonth.g
 function renderSelectedPanel(){const l=dayLog(selectedDate),next=predictedStart(),estimated=isEstimatedPeriodDay(selectedDate);let status=l.period||l.startDate?'บันทึกว่ามีประจำเดือน':estimated&&next?`คาดว่ามีประจำเดือน (${estimatedWindowText(next)})`:'ยังไม่มีบันทึกประจำเดือน';if(next&&selectedDate===next)status=`วันคาดการณ์เริ่มประจำเดือน · ${estimatedWindowText(next)}`;const upcoming=next?`รอบถัดไปคาดว่า ${estimatedWindowText(next)}`:'บันทึกวันเริ่มรอบเพื่อคำนวณรอบถัดไป';$('#selectedDayPanel').innerHTML=`<strong>${thaiDate(fromKey(selectedDate),{day:'numeric',month:'long',year:'numeric'})}</strong><div style="margin-top:4px;color:#946d78">${status}${l.flow?` · ${l.flow}`:''}${l.note?`<br>“${escapeHtml(l.note)}”`:''}</div><div style="margin-top:3px;color:#c13d69;font-weight:700">${upcoming}</div><button class="secondary-btn" id="editSelected" style="margin-top:4px">เปิดบันทึกวันนี้</button>`}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderHistory(){const keys=Object.keys(data.logs).filter(k=>{const l=data.logs[k];return l.period||l.startDate||l.note||l.symptoms?.length||l.moods?.length}).sort().reverse();$('#historyList').innerHTML=keys.length?keys.map(k=>{const l=data.logs[k];const summary=[l.flow,l.symptoms?.join(' · '),l.moods?.join(' · '),l.note].filter(Boolean).map(escapeHtml).join(' · ')||'บันทึกวันเริ่มรอบ';return `<article class="history-item"><div><strong>${thaiDate(fromKey(k),{day:'numeric',month:'long',year:'numeric'})}${l.period?' · มีประจำเดือน':''}</strong><small>${summary}</small></div><div class="history-actions"><button data-edit="${escapeHtml(k)}">แก้ไข</button><button class="danger" data-delete="${escapeHtml(k)}">ลบ</button></div></article>`}).join(''):'<div class="empty">ยังไม่มีบันทึกย้อนหลัง<br>บันทึกอาการหรือวันเริ่มรอบได้จากหน้า “วันนี้”</div>'}
-function renderStats(){const {starts,avg,period}=cycleStats();$('#avgCycle').textContent=starts.length?avg:'—';$('#avgPeriod').textContent=starts.length?period:'—';const latest=starts.length>1?Math.round((fromKey(starts.at(-1))-fromKey(starts.at(-2)))/86400000):null;$('#latestCycle').textContent=latest||'—';const rows=starts.slice().reverse();$('#cycleHistory').innerHTML=rows.length?rows.map((s,i)=>{const next=rows[i-1],dur=next?Math.round((fromKey(next)-fromKey(s))/86400000):null;return `<div class="cycle-row"><span>${thaiDate(fromKey(s),{day:'numeric',month:'short',year:'numeric'})}</span><strong>${dur?`${dur} วัน`:'รอบล่าสุด'}</strong></div>`}).join(''):'<div class="empty">เมื่อบันทึกวันเริ่มรอบแล้ว ประวัติจะปรากฏที่นี่</div>';const intervals=starts.slice(1).map((s,i)=>({date:s,days:Math.round((fromKey(s)-fromKey(starts[i]))/86400000)}));if(intervals.length>1){const values=intervals.map(x=>x.days),min=Math.min(...values)-4,max=Math.max(...values)+4,points=values.map((v,i)=>`${20+i*260/(values.length-1)},${90-(v-min)/(max-min||1)*75}`).join(' '),dots=values.map((v,i)=>`<circle cx="${20+i*260/(values.length-1)}" cy="${90-(v-min)/(max-min||1)*75}" r="4" fill="#e64c7c"/>`).join('');$('#cycleChart').innerHTML=`<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-label="ความยาวรอบย้อนหลัง: ${values.join(', ')} วัน"><polyline points="${points}" fill="none" stroke="#e64c7c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`}else $('#cycleChart').textContent=starts.length?'บันทึกวันเริ่มรอบอีกครั้งเพื่อดูกราฟ':'เมื่อบันทึกวันเริ่มรอบแล้ว กราฟจะแสดงที่นี่'}
+function actualPeriodEnd(start, next){
+ const ends=Object.values(data.logs).map(log=>log?.endDate).filter(end=>end&&end>=start&&(!next||end<next)).sort();
+ return ends[0]||null;
+}
+function periodHistoryLabel(start,end){
+ const first=fromKey(start);
+ if(!end)return thaiDate(first,{day:'numeric',month:'short',year:'numeric'});
+ const last=fromKey(end),sameYear=first.getFullYear()===last.getFullYear(),sameMonth=sameYear&&first.getMonth()===last.getMonth();
+ if(sameMonth)return `${first.getDate()}–${thaiDate(last,{day:'numeric',month:'short',year:'numeric'})}`;
+ if(sameYear)return `${thaiDate(first,{day:'numeric',month:'short'})}–${thaiDate(last,{day:'numeric',month:'short',year:'numeric'})}`;
+ return `${thaiDate(first,{day:'numeric',month:'short',year:'numeric'})}–${thaiDate(last,{day:'numeric',month:'short',year:'numeric'})}`;
+}
+function renderStats(){
+ const {starts,avg,period,durations}=cycleStats();
+ const measuredCycleCount=Math.max(0,starts.length-1);
+ $('#avgCycle').textContent=starts.length?avg:'—';
+ $('#avgCycleUnit').textContent=starts.length?(measuredCycleCount?'วัน · จากบันทึกจริง':'วัน · ตั้งค่าไว้'):'วัน';
+ $('#avgPeriod').textContent=starts.length?period:'—';
+ $('#avgPeriodUnit').textContent=starts.length?(durations.length?'วัน · บันทึกจริง':'วัน · ตั้งค่าไว้'):'วัน';
+ const latest=measuredCycleCount?Math.round((fromKey(starts.at(-1))-fromKey(starts.at(-2)))/86400000):null;
+ $('#latestCycle').textContent=latest||'—';
+ $('#latestCycleUnit').textContent=latest?'วัน':'รอรอบถัดไป';
+ const rows=starts.slice().reverse();
+ $('#cycleHistory').innerHTML=rows.length?rows.map((start,i)=>{
+  const end=actualPeriodEnd(start,rows[i-1]);
+  const duration=end?Math.round((fromKey(end)-fromKey(start))/86400000)+1:null;
+  const label=periodHistoryLabel(start,end);
+  return `<div class="cycle-row"><span>${label}</span><strong>${duration?`${duration} วัน`:'ยังไม่ระบุวันหมด'}</strong></div>`;
+ }).join(''):'<div class="empty">เมื่อบันทึกวันเริ่มรอบแล้ว ประวัติจะปรากฏที่นี่</div>';
+ const intervals=starts.slice(1).map((s,i)=>({date:s,days:Math.round((fromKey(s)-fromKey(starts[i]))/86400000)})).filter(x=>x.days>=15&&x.days<=60);
+ if(!intervals.length){
+  $('#cycleChart').innerHTML=starts.length
+   ?'<div class="cycle-wait">บันทึกรอบแรกแล้ว<br>เมื่อบันทึกวันเริ่มรอบถัดไป จะแสดงความยาวรอบจริงและกราฟ</div>'
+   :'<div class="cycle-wait">เมื่อบันทึกวันเริ่มรอบแล้ว กราฟจะแสดงที่นี่</div>';
+ }else if(intervals.length===1){
+  $('#cycleChart').innerHTML=`<div class="cycle-single"><span>รอบที่บันทึกได้</span><strong>${intervals[0].days} วัน</strong><div class="cycle-single-bar" aria-hidden="true"></div><small>จากวันเริ่มรอบแรกถึงวันเริ่มรอบถัดไป</small></div>`;
+ }else{
+  const values=intervals.map(x=>x.days),min=Math.min(...values)-4,max=Math.max(...values)+4;
+  const points=values.map((v,i)=>`${20+i*260/(values.length-1)},${90-(v-min)/(max-min||1)*75}`).join(' ');
+  const dots=values.map((v,i)=>`<circle cx="${20+i*260/(values.length-1)}" cy="${90-(v-min)/(max-min||1)*75}" r="4" fill="#e64c7c"/>`).join('');
+  $('#cycleChart').innerHTML=`<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-label="ความยาวรอบย้อนหลัง: ${values.join(', ')} วัน"><polyline points="${points}" fill="none" stroke="#e64c7c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`;
+ }
+}
 function refresh(){renderToday();renderCalendar();renderHistory();renderStats()}
 function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 function goTodayFor(key){selectedDate=key;const selected=fromKey(key);shownMonth=new Date(selected.getFullYear(),selected.getMonth(),1);document.querySelector('[data-view="todayView"]').click()}
