@@ -84,9 +84,10 @@ function rangeText(start){
 }
 function actualRangeText(start,end){
  if(!end)return `${formatDate(start,{day:'numeric',month:'short',year:'numeric'})} · ยังไม่บันทึกวันหมด`;
- const a=fromKey(start),b=fromKey(end),duration=daysBetween(start,end)+1;
- const aText=formatDate(start,{day:'numeric',month:'short',year:'numeric'}),bText=formatDate(end,{day:'numeric',month:'short',year:'numeric'});
- return `${aText}–${bText} · ${duration} วัน`;
+ const a=fromKey(start),b=fromKey(end),sameYear=a.getFullYear()===b.getFullYear(),sameMonth=sameYear&&a.getMonth()===b.getMonth();
+ if(sameMonth)return `${a.getDate()}–${formatDate(end,{day:'numeric',month:'short'})} ${b.getFullYear()+543}`;
+ if(sameYear)return `${formatDate(start,{day:'numeric',month:'short'})}–${formatDate(end,{day:'numeric',month:'short'})} ${b.getFullYear()+543}`;
+ return `${formatDate(start,{day:'numeric',month:'short',year:'numeric'})}–${formatDate(end,{day:'numeric',month:'short',year:'numeric'})}`;
 }
 function actualEndForStart(start){return cycleEnd(start)}
 function actualDuration(start){const end=actualEndForStart(start);if(!end)return null;const days=daysBetween(start,end)+1;return days>=1&&days<=15?days:null}
@@ -142,8 +143,10 @@ function renderToday(){
  $('#todayDate').textContent=formatDate(key,{day:'numeric',month:'long'});$('#cycleDay').textContent=dayMessage(key);
  $('#prediction').textContent=next?`รอบถัดไปคาดว่า ${rangeText(next)}`:'บันทึกวันเริ่มรอบเพื่อคำนวณรอบถัดไป';
  const startedToday=hasStartOn(key),canEnd=Boolean(latest&&!end&&key>=latest);
- $('#startPeriodState').textContent=startedToday?'บันทึกแล้ว':'แตะเมื่อประจำเดือนเริ่ม';
- $('#endPeriodState').textContent=canEnd?'แตะเมื่อประจำเดือนหมด':end&&key>=end?'บันทึกวันหมดแล้ว':'บันทึกวันเริ่มก่อน';
+ $('#startPeriodState').textContent=startedToday?'✓':'';
+ $('#endPeriodState').textContent=end&&key===end?'✓':'';
+ $('#startPeriodToday').setAttribute('aria-label',startedToday?'ประจำเดือนเริ่มวันนี้แล้ว':'บันทึกว่าวันนี้ประจำเดือนเริ่ม');
+ $('#endPeriodToday').setAttribute('aria-label',canEnd?'บันทึกว่าวันนี้เป็นวันหมดประจำเดือน':end?'บันทึกวันหมดแล้ว':'บันทึกวันหมดประจำเดือน');
  $('#startPeriodToday').classList.toggle('is-complete',startedToday);
  $('#endPeriodToday').classList.toggle('is-complete',Boolean(end&&key===end));
  renderFlowChoices();
@@ -232,7 +235,9 @@ function renderHistory(){
  const cycleKeys=new Set(starts);
  const diaryKeys=Object.keys(data.logs).filter(key=>{const log=data.logs[key];return !cycleKeys.has(key)&&(log?.note||log?.symptoms?.length||log?.moods?.length)}).sort().reverse();
  for(const key of diaryKeys){const log=data.logs[key],summary=[...(log.symptoms||[]),...(log.moods||[]),log.note].filter(Boolean).join(' · ');rows.push(`<article class="history-item"><span class="history-icon" aria-hidden="true">✎</span><div class="history-copy"><strong>${escapeHtml(formatDate(key,{day:'numeric',month:'short',year:'numeric'}))}</strong><small>${escapeHtml(summary)}</small></div><div class="history-actions"><button type="button" data-daily-edit="${key}">แก้ไข</button><button type="button" class="danger" data-daily-delete="${key}">ลบ</button></div></article>`)}
- $('#historyList').innerHTML=rows.length?rows.join(''):'<div class="empty">ยังไม่มีประวัติรอบเดือน<br>กด “＋ เพิ่มรอบ” เมื่อประจำเดือนเริ่ม</div>';
+ const slots=rows.length?rows:['<div class="empty">ยังไม่มีประวัติรอบเดือน<br>กด “＋ เพิ่มรอบ” เมื่อประจำเดือนเริ่ม</div>'];
+ while(slots.length<4)slots.push('<div class="history-mask-row" aria-hidden="true"></div>');
+ $('#historyList').innerHTML=slots.join('');
 }
 function renderStats(){
  const starts=cycleStarts(),intervals=cycleIntervals(),durations=starts.map(actualDuration).filter(Boolean);
@@ -241,7 +246,7 @@ function renderStats(){
  const measured=intervals.length>0,latest=measured?intervals.at(-1).days:(starts.length?effectiveCycleLength():null);
  $('#avgCycle').textContent=starts.length?avgCycle:'—';$('#avgCycleUnit').textContent=measured?'วัน · บันทึกจริง':starts.length?'วัน · ตั้งค่าไว้':'วัน';
  $('#avgPeriod').textContent=starts.length?avgPeriod:'—';$('#avgPeriodUnit').textContent=starts.length?(durations.length?'วัน · บันทึกจริง':'วัน · ตั้งค่าไว้'):'วัน';
- $('#latestCycleLabel').textContent=latest?`${latest} วัน${measured?' · จริง':' · คาดการณ์'}`:'ยังไม่มีข้อมูล';
+ $('#latestCycleLabel').textContent=latest?`${latest} วัน${measured?' · จริง':' · คาดการณ์'}`:'—';
  const next=predictedStart();
  if(!starts.length){$('#cycleChart').innerHTML='<div class="chart-empty"><strong>รอบเดือนล่าสุด</strong>บันทึกวันเริ่มประจำเดือน<br>เพื่อดูการคาดการณ์และกราฟรอบเดือน</div>';return}
  if(!intervals.length){$('#cycleChart').innerHTML=`<div class="chart-empty"><strong>รอบถัดไปคาดว่า ${escapeHtml(rangeText(next))}</strong>ตามค่าที่ตั้งไว้ ${currentCycleLength()} วัน · คาดว่ามา ${configuredPeriodLength()} วัน<br>เมื่อบันทึกรอบถัดไป กราฟรอบจริงจะแสดงที่นี่</div>`;return}

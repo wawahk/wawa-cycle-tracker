@@ -6,31 +6,24 @@
   <meta name="theme-color" content="#f4eafa">
   <meta name="description" content="Pink Bear แอปบันทึกและคาดการณ์รอบเดือนส่วนตัว">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="pink-bear-master.css?v=1">
+  <link rel="stylesheet" href="pink-bear-master.css?v=2">
   <title>Pink Bear</title>
 </head>
 <body>
   <main class="app-shell">
     <section id="todayView" class="view master-today active" aria-label="วันนี้">
       <div class="master-art" aria-hidden="true"></div>
-      <div class="today-date" id="todayDate"></div>
       <section class="today-summary" aria-live="polite">
+        <span class="today-date" id="todayDate"></span>
         <span class="eyebrow">รอบเดือนปัจจุบัน</span>
         <strong id="cycleDay">ยังไม่มีข้อมูล</strong>
         <span id="prediction" class="prediction"></span>
         <button type="button" id="dailyDetailsOpen" class="daily-details-open">อาการและบันทึกวันนี้</button>
       </section>
       <div class="today-period-controls" aria-label="บันทึกประจำเดือน">
-        <button type="button" id="startPeriodToday" class="period-action start-action">
-          <span class="action-caption">เริ่ม</span><strong id="startPeriodLabel">ประจำเดือน</strong>
-          <small id="startPeriodState"></small>
-        </button>
-        <button type="button" id="endPeriodToday" class="period-action end-action">
-          <span class="action-caption">วันสุดท้าย</span><strong id="endPeriodLabel">ประจำเดือน</strong>
-          <small id="endPeriodState"></small>
-        </button>
+        <button type="button" id="startPeriodToday" class="period-action start-action" aria-label="เริ่มประจำเดือนวันนี้"><small id="startPeriodState" aria-hidden="true"></small></button>
+        <button type="button" id="endPeriodToday" class="period-action end-action" aria-label="บันทึกวันหมดประจำเดือนวันนี้"><small id="endPeriodState" aria-hidden="true"></small></button>
       </div>
-      <div class="flow-heading">ปริมาณประจำเดือน <span>(วันนี้)</span></div>
       <div id="flowChoices" class="flow-choices" role="group" aria-label="เลือกปริมาณประจำเดือน"></div>
     </section>
 
@@ -136,6 +129,6 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="local-notifications.bundle.js"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
