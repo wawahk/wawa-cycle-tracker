@@ -4,8 +4,8 @@
   "lang": "th",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#fff5f1",
-  "theme_color": "#ffe7ed",
+  "background_color": "#f4eafa",
+  "theme_color": "#f4eafa",
   "description": "บันทึกรอบเดือนและอาการส่วนตัว",
   "icons": [
     {

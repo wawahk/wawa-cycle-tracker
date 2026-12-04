@@ -1,40 +1,141 @@
 <!doctype html>
 <html lang="th">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#ffe7ed"><meta name="description" content="แอปบันทึกรอบเดือนส่วนตัว">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css?v=2"><link rel="stylesheet" href="master-layout.css?v=28">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4eafa">
+  <meta name="description" content="Pink Bear แอปบันทึกและคาดการณ์รอบเดือนส่วนตัว">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="pink-bear-master.css?v=1">
   <title>Pink Bear</title>
 </head>
 <body>
   <main class="app-shell">
-    <section id="todayView" class="view active master-stage">
+    <section id="todayView" class="view master-today active" aria-label="วันนี้">
       <div class="master-art" aria-hidden="true"></div>
-      <div class="master-date" id="todayDate"></div>
-      <div class="master-cycle" id="periodOpen" role="button" tabindex="0" aria-label="บันทึกประจำเดือน">
-        <strong id="cycleDay">บันทึกวันแรกที่มีประจำเดือน</strong><span id="periodStatus" aria-hidden="true"></span>
-      </div>
-      <div class="master-prediction" id="prediction" aria-hidden="true"></div>
-      <div class="master-flow" id="flowChoices" role="group" aria-label="ปริมาณประจำเดือน"></div>
-      <div class="master-symptoms" id="symptomChoices"></div>
-      <div class="master-moods" id="moodChoices"></div>
-      <textarea class="master-note" id="noteText" placeholder="เขียนบันทึก..." aria-label="บันทึกของวันนี้"></textarea>
-      <section class="master-calendar card mini-calendar">
-        <div class="month-bar"><button class="arrow mini-prev" aria-label="เดือนก่อน">‹</button><strong id="homeMonthLabel"></strong><button class="arrow mini-next" aria-label="เดือนถัดไป">›</button></div>
-        <div class="calendar-grid weekdays"><span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span></div><div class="calendar-grid" id="homeCalendarGrid"></div>
+      <div class="today-date" id="todayDate"></div>
+      <section class="today-summary" aria-live="polite">
+        <span class="eyebrow">รอบเดือนปัจจุบัน</span>
+        <strong id="cycleDay">ยังไม่มีข้อมูล</strong>
+        <span id="prediction" class="prediction"></span>
+        <button type="button" id="dailyDetailsOpen" class="daily-details-open">อาการและบันทึกวันนี้</button>
       </section>
-      <button type="button" id="endPeriodToday" class="master-end-period" hidden>วันหมดประจำเดือน</button><button id="saveBtn" class="master-save">บันทึก<br><span>♡</span></button>
-      <button class="master-period-hit" id="periodOpenSecondary" aria-label="บันทึกวันและปริมาณประจำเดือน"></button>
+      <div class="today-period-controls" aria-label="บันทึกประจำเดือน">
+        <button type="button" id="startPeriodToday" class="period-action start-action">
+          <span class="action-caption">เริ่ม</span><strong id="startPeriodLabel">ประจำเดือน</strong>
+          <small id="startPeriodState"></small>
+        </button>
+        <button type="button" id="endPeriodToday" class="period-action end-action">
+          <span class="action-caption">วันสุดท้าย</span><strong id="endPeriodLabel">ประจำเดือน</strong>
+          <small id="endPeriodState"></small>
+        </button>
+      </div>
+      <div class="flow-heading">ปริมาณประจำเดือน <span>(วันนี้)</span></div>
+      <div id="flowChoices" class="flow-choices" role="group" aria-label="เลือกปริมาณประจำเดือน"></div>
     </section>
-    <dialog id="periodDialog"><form method="dialog" class="settings period-settings"><button type="button" class="close" aria-label="ปิด">×</button><h2>บันทึกประจำเดือน</h2><p id="periodDialogDate" class="period-dialog-date"></p><div id="periodDecisionDialog" class="period-decision-list"></div><label class="check-row"><input id="periodToggle" type="checkbox"><span>มีประจำเดือนในวันนี้</span></label><label>ปริมาณ<select id="flowSelect"><option value="">เลือกปริมาณ</option><option>กะปริบกะปรอย</option><option>น้อย</option><option>ปานกลาง</option><option>มาก</option></select></label><label>เริ่มรอบวันที่<input id="startDate" type="date"></label><label>วันสุดท้าย<input id="endDate" type="date"></label><button type="button" id="endOnSelected" class="secondary-btn">กำหนดวันหมดเป็นวันที่เลือก</button><button type="button" id="periodDone" class="primary-btn">เรียบร้อย</button></form></dialog>
-    <section id="calendarView" class="view master-screen calendar-screen"><div class="master-art" aria-hidden="true"></div><div class="page-heading"><h2>ปฏิทินรอบเดือน</h2><p>วันที่คาดการณ์เป็นเพียงค่าประมาณ</p></div><div class="card calendar-card"><div class="month-bar"><button id="prevMonth" class="arrow" aria-label="เดือนก่อน">‹</button><strong id="monthLabel"></strong><button id="nextMonth" class="arrow" aria-label="เดือนถัดไป">›</button></div><div class="calendar-grid weekdays"><span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span></div><div class="calendar-grid" id="calendarGrid"></div><div class="legend"><span><i class="dot actual"></i>บันทึกจริง</span><span><i class="dot estimate"></i>คาดการณ์</span><span><i class="dot selected"></i>วันที่เลือก</span></div></div><div class="card selected-day" id="selectedDayPanel"></div></section>
-    <section id="notesView" class="view master-screen notes-screen"><div class="master-art" aria-hidden="true"></div><div class="page-heading"><h2>บันทึกย้อนหลัง</h2><p>เลือกวันที่เพื่อดูหรือแก้ไขข้อมูล</p></div><div id="historyList" class="history-list"></div><button type="button" id="notesAdd" class="notes-add-hit" aria-label="เพิ่มบันทึก"></button></section>
-    <section id="statsView" class="view master-screen stats-screen"><div class="master-art" aria-hidden="true"></div><button class="master-settings" id="settingsBtn" aria-label="ตั้งค่า">⚙ ตั้งค่า</button><div class="page-heading"><h2>สถิติของฉัน</h2><p>ข้อมูลจากรอบที่คุณบันทึกไว้</p></div><div class="stats-grid"><div class="card stat"><span>ความยาวรอบเฉลี่ย</span><strong id="avgCycle">—</strong><small id="avgCycleUnit">วัน</small></div><div class="card stat"><span>วันมีประจำเดือนเฉลี่ย</span><strong id="avgPeriod">—</strong><small id="avgPeriodUnit">วัน</small></div><div class="card stat"><span>รอบล่าสุด</span><strong id="latestCycle">—</strong><small id="latestCycleUnit">วัน</small></div></div><div id="cycleChart" class="cycle-chart" role="img" aria-label="กราฟความยาวรอบเดือน"></div><div class="card section-card"><h3>ประวัติรอบเดือน</h3><div id="cycleHistory" class="cycle-history"></div></div><p class="disclaimer">การคาดการณ์เป็นค่าประมาณจากข้อมูลที่บันทึก ไม่ใช่การวินิจฉัยโรคหรือวิธีคุมกำเนิด</p></section>
-    <nav class="bottom-nav" data-view="todayView" aria-label="เมนูหลัก"><img id="bottomNavArtwork" class="bottom-nav-art" src="assets/masters/today-nav.jpg" alt="" aria-hidden="true"><button type="button" class="nav-item active" data-view="todayView" aria-label="วันนี้"></button><button type="button" class="nav-item" data-view="calendarView" aria-label="ปฏิทิน"></button><button type="button" class="nav-item" data-view="notesView" aria-label="บันทึก"></button><button type="button" class="nav-item" data-view="statsView" aria-label="สถิติ"></button></nav>
+
+    <section id="calendarView" class="view master-calendar" aria-label="ปฏิทินรอบเดือน">
+      <div class="master-art" aria-hidden="true"></div>
+      <div class="calendar-surface">
+        <div class="month-toolbar">
+          <button type="button" id="prevMonth" class="month-arrow" aria-label="เดือนก่อน">‹</button>
+          <strong id="monthLabel"></strong>
+          <button type="button" id="nextMonth" class="month-arrow" aria-label="เดือนถัดไป">›</button>
+        </div>
+        <div class="weekday-row" aria-hidden="true"><span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span></div>
+        <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="วันที่ในเดือน"></div>
+      </div>
+      <div class="calendar-footer">
+        <div class="calendar-legend">
+          <span><i class="legend-mark actual"></i>ประจำเดือนจริง</span>
+          <span><i class="legend-mark forecast"></i>คาดการณ์</span>
+          <span><i class="legend-mark fertile"></i>ช่วงเจริญพันธุ์</span>
+          <span><i class="legend-mark today-mark"></i>วันนี้</span>
+        </div>
+        <div id="selectedDayPanel" class="selected-day-panel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="notesView" class="view master-records" aria-label="บันทึกรอบเดือน">
+      <div class="master-art" aria-hidden="true"></div>
+      <button type="button" id="notesAdd" class="add-cycle-button" aria-label="เพิ่มบันทึกรอบเดือน">＋ เพิ่มรอบ</button>
+      <div id="historyList" class="history-list" aria-live="polite"></div>
+    </section>
+
+    <section id="statsView" class="view master-stats" aria-label="สถิติรอบเดือน">
+      <div class="master-art" aria-hidden="true"></div>
+      <button type="button" id="settingsBtn" class="master-settings" aria-label="ตั้งค่าและสำรองข้อมูล">⚙ <span>ตั้งค่า</span></button>
+      <div class="stats-summary">
+        <article class="stat-card">
+          <span>ความยาวรอบเดือน<br>(เฉลี่ย)</span>
+          <strong id="avgCycle">—</strong><small id="avgCycleUnit">วัน</small>
+        </article>
+        <article class="stat-card">
+          <span>ระยะมีประจำเดือน<br>(เฉลี่ย)</span>
+          <strong id="avgPeriod">—</strong><small id="avgPeriodUnit">วัน</small>
+        </article>
+      </div>
+      <div class="latest-heading">รอบเดือนล่าสุด <span id="latestCycleLabel"></span></div>
+      <div id="cycleChart" class="cycle-chart" role="img" aria-label="กราฟความยาวรอบเดือน"></div>
+      <button type="button" id="statsHistoryButton" class="stats-history-button">ดูประวัติรอบเดือน</button>
+    </section>
+
+    <nav class="bottom-nav" aria-label="เมนูหลัก">
+      <button type="button" class="nav-item active" data-view="todayView" aria-label="วันนี้" aria-current="page"></button>
+      <button type="button" class="nav-item" data-view="calendarView" aria-label="ปฏิทิน"></button>
+      <button type="button" class="nav-item" data-view="notesView" aria-label="บันทึก"></button>
+      <button type="button" class="nav-item" data-view="statsView" aria-label="สถิติ"></button>
+    </nav>
   </main>
-  <dialog id="settingsDialog"><form method="dialog" class="settings"><button type="button" class="close" aria-label="ปิด">×</button><h2>ตั้งค่าและข้อมูล</h2><label>ความยาวรอบโดยประมาณ (วัน)<input id="cycleLength" type="number" min="15" max="60" value="28"></label><label>จำนวนวันประจำเดือนโดยประมาณ<input id="periodLength" type="number" min="1" max="15" value="5"></label><label>แจ้งเตือนก่อนรอบถัดไป (วัน)<input id="reminderDays" type="number" min="0" max="10" value="1"><small>0 = ปิดการแจ้งเตือน</small></label><label>เวลาแจ้งเตือน<input id="reminderTime" type="time" value="09:00"></label><label class="check-row privacy-row"><input id="hideDetails" type="checkbox"><span class="checkmark">✓</span><span>ซ่อนรายละเอียดประจำเดือนในการแจ้งเตือน</span></label><div class="settings-actions"><button type="button" id="exportBtn" class="secondary-btn">ส่งออกข้อมูล</button><label class="secondary-btn import-btn">นำเข้าข้อมูล<input id="importFile" type="file" accept="application/json" hidden></label><button class="primary-btn" id="settingsSave">บันทึกการตั้งค่า</button></div></form></dialog>
-  <div id="toast" class="toast" role="status"></div>
-  <script src="local-notifications.bundle.js"></script><script src="app.js"></script>
+
+  <dialog id="periodDialog" class="app-dialog">
+    <form method="dialog" class="dialog-card period-form">
+      <button type="button" class="close" aria-label="ปิด">×</button>
+      <h2>บันทึกประจำเดือน</h2>
+      <p id="periodDialogDate" class="dialog-date"></p>
+      <div id="periodDecisionDialog" class="period-decision-list"></div>
+      <label>ปริมาณประจำเดือน
+        <select id="flowSelect"><option value="">ยังไม่ระบุ</option><option>กะปริบกะปรอย</option><option>น้อย</option><option>ปานกลาง</option><option>มาก</option></select>
+      </label>
+      <div class="date-fields">
+        <label>วันเริ่ม<input id="startDate" type="date"></label>
+        <label>วันหมด<input id="endDate" type="date"></label>
+      </div>
+      <button type="button" id="endOnSelected" class="secondary-btn">กำหนดวันหมดเป็นวันที่เลือก</button>
+      <button type="button" id="periodDone" class="primary-btn">บันทึกข้อมูล</button>
+    </form>
+  </dialog>
+
+  <dialog id="dailyDialog" class="app-dialog">
+    <form method="dialog" class="dialog-card daily-form">
+      <button type="button" class="close" aria-label="ปิด">×</button>
+      <h2>อาการและบันทึกวันนี้</h2>
+      <p id="dailyDialogDate" class="dialog-date"></p>
+      <h3>อาการ</h3><div id="symptomChoices" class="detail-choices"></div>
+      <h3>อารมณ์</h3><div id="moodChoices" class="detail-choices"></div>
+      <label>บันทึกเพิ่มเติม<textarea id="noteText" rows="3" placeholder="เขียนบันทึก..."></textarea></label>
+      <button type="button" id="dailySave" class="primary-btn">บันทึกวันนี้</button>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="app-dialog">
+    <form method="dialog" class="dialog-card settings-form">
+      <button type="button" class="close" aria-label="ปิด">×</button>
+      <h2>ตั้งค่าและข้อมูล</h2>
+      <label>ความยาวรอบโดยประมาณ (วัน)<input id="cycleLength" type="number" min="15" max="60" value="28"></label>
+      <label>จำนวนวันประจำเดือนโดยประมาณ<input id="periodLength" type="number" min="1" max="15" value="5"></label>
+      <label>แจ้งเตือนก่อนรอบถัดไป (วัน)<input id="reminderDays" type="number" min="0" max="10" value="1"><small>0 = ปิดการแจ้งเตือน</small></label>
+      <label>เวลาแจ้งเตือน<input id="reminderTime" type="time" value="09:00"></label>
+      <label class="privacy-row"><input id="hideDetails" type="checkbox"><span>ซ่อนรายละเอียดรอบเดือนในการแจ้งเตือน</span></label>
+      <div class="settings-actions">
+        <button type="button" id="exportBtn" class="secondary-btn">ส่งออกข้อมูลสำรอง</button>
+        <label class="secondary-btn import-btn">นำเข้าข้อมูล<input id="importFile" type="file" accept="application/json" hidden></label>
+      </div>
+      <button type="button" id="settingsSave" class="primary-btn">บันทึกการตั้งค่า</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="local-notifications.bundle.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
-
