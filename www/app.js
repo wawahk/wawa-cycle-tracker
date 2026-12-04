@@ -251,12 +251,13 @@ function renderHistory(){
   const short=key=>formatDate(key,{day:'numeric',month:'short'});
   const mixedYear=end&&fromKey(start).getFullYear()!==fromKey(end).getFullYear();
   const range=mixedYear?actualRangeText(start,end):(`${short(start)} – ${end?short(end):'ยังไม่ระบุ'}`);
+  const drops=flow==='มาก'?3:flow==='ปานกลาง'?2:(flow==='น้อย'||flow==='กะปริบกะปรอย')?1:0;
   const badge=days===undefined?'—':String(days)+' วัน';
   const spoken=days===undefined?'ยังไม่มีความยาวรอบที่บันทึกจริง':('รอบ '+days+' วัน จากรอบก่อน');
   const label='เริ่ม '+startLabel+' สิ้นสุด '+endLabel+' '+spoken+' · ปริมาณ '+flow+' · '+note+' · แตะเพื่อแก้ไข';
   rows.push(`<article class="pb-history-row" data-tint="${index%4}">
     <button type="button" class="pb-history-open" data-edit="${escapeHtml(start)}" aria-label="${escapeHtml(label)}">
-      <span class="pb-history-dates"><span class="petal-history-range">${escapeHtml(range)}</span><span class="petal-history-flow">ปริมาณ: ${escapeHtml(flow)}</span><span class="petal-history-note">บันทึก: ${escapeHtml(note)}</span></span>
+      <span class="pb-history-dates"><span class="petal-history-range">${escapeHtml(range)}</span><span class="petal-history-drops" aria-hidden="true">${Array.from({length:3},(_,i)=>`<i class="${i<drops?"filled":""}"></i>`).join("")}</span><span class="petal-history-flow">ปริมาณ: ${escapeHtml(flow)}</span><span class="petal-history-note"><i aria-hidden="true"></i><span>บันทึก: ${escapeHtml(note)}</span></span></span>
       <span class="pb-history-badge"><span>รอบ</span><strong>${escapeHtml(badge)}</strong></span>
     </button>
   </article>`);

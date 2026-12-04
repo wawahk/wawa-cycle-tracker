@@ -136,3 +136,61 @@
 #calendarView .calendar-day.fertile:not(.actual):not(.estimate){--petal-badge-edge:#d9ad81;--petal-badge-fill:#f7ddbd;--petal-badge-light:#fff0d9}
 #calendarView .calendar-day:is(.today,.selected){--petal-selected-edge:#9f6ab9}
 #calendarView .calendar-day:is(.today,.selected)::after{transform:scale(.875)}
+
+/* Restore the four offset hanging tags, with data replacing only the printed examples. */
+#notesView #historyList{
+  left:2.3%;top:17.75%;width:96.25%;height:57.1%;
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:49.6%;
+  gap:0;overflow-x:hidden;overflow-y:auto;
+  padding:0 .65cqw 4.2cqw 0;scrollbar-width:thin;
+}
+#notesView .pb-history-row[data-tint="0"]{height:108%;width:106%;justify-self:start;margin-left:-2.0cqw}
+#notesView .pb-history-row[data-tint="1"]{height:89%;width:103%;justify-self:end;align-self:start;margin-top:9.6cqw}
+#notesView .pb-history-row[data-tint="2"]{height:92%;width:107%;justify-self:start;align-self:start;margin-left:-2.1cqw;margin-top:3.0cqw}
+#notesView .pb-history-row[data-tint="3"]{height:88%;width:106%;justify-self:end;align-self:start;margin-top:8.8cqw}
+#notesView .pb-history-open .pb-history-dates{
+  inset:28% 10.4% 11%;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;
+  gap:.52cqw;text-align:center;letter-spacing:0;
+}
+#notesView .pb-history-row[data-tint="0"] .pb-history-dates{top:31.3%;left:12.3%}
+#notesView .pb-history-row[data-tint="1"] .pb-history-dates{top:22.7%;right:12%}
+#notesView .pb-history-row[data-tint="2"] .pb-history-dates{top:21.4%;left:12.3%}
+#notesView .pb-history-row[data-tint="3"] .pb-history-dates{top:21.8%;right:12%}
+#notesView .petal-history-range{font-size:clamp(10px,4.02cqw,18.2px);line-height:1.25;font-weight:800}
+#notesView .petal-history-flow{font-size:clamp(9px,3.47cqw,16px);line-height:1.2;color:#67354e}
+#notesView .petal-history-drops{
+  display:flex;justify-content:center;align-items:center;gap:1.3cqw;height:5.2cqw;
+  width:100%;padding:0;margin:.55cqw 0 .45cqw;flex:none;
+}
+#notesView .petal-history-drops i{
+  display:block;width:4cqw;height:5.15cqw;opacity:.94;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M12 2C10 7 3 15 3 20a9 9 0 0 0 18 0c0-5-7-13-9-18Z' fill='%23f8dce7' stroke='%23d398b3' stroke-width='1.65'/%3E%3C/svg%3E");
+}
+#notesView .petal-history-drops i.filled{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M12 2C10 7 3 15 3 20a9 9 0 0 0 18 0c0-5-7-13-9-18Z' fill='%23ec99b9' stroke='%23bc648c' stroke-width='1.65'/%3E%3Cpath d='M7 21c0-3 2-6 3-7' fill='none' stroke='%23fff0f7' stroke-width='1.5' opacity='.7'/%3E%3C/svg%3E");
+}
+#notesView .pb-history-dates .petal-history-note{
+  display:flex;align-items:flex-start;justify-content:center;gap:1.2cqw;
+  width:100%;margin-top:1.15cqw;white-space:normal;
+  font-size:clamp(8.5px,3.45cqw,15.6px);font-weight:650;line-height:1.23;
+}
+#notesView .petal-history-note>span{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left;
+}
+#notesView .petal-history-note i{
+  display:block;flex:0 0 4.1cqw;height:4.1cqw;opacity:.8;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23996b82' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='14' height='17' rx='2'/%3E%3Cpath d='M6 7h8M6 11h5M6 15h3m4 1 6-6 2 2-6 6-3 1z'/%3E%3C/svg%3E");
+}
+#notesView .pb-history-row.pb-history-note .pb-history-dates{top:29%}
+#notesView #notesAdd{top:81.8%;left:50%;min-width:9%;width:11%;height:4.4%;padding:0;opacity:0}
+#notesView #notesAdd:focus-visible{opacity:1;min-width:29%;width:auto;padding:.4em .8em}
+#notesView .pb-history-row[data-tint="1"]{margin-top:12.0cqw}
+#notesView .pb-history-row[data-tint="1"] .pb-history-dates{top:24.7%}
+/* The drawer handle opens the Add form without a competing card on top. */
+#notesView #notesAdd{opacity:1;font-size:0;color:#8d5775;border:0;border-radius:50%;background:transparent;box-shadow:none}
+#notesView #notesAdd::after{content:"+";display:grid;place-items:center;font-size:clamp(12px,4.3cqw,19px);font-weight:800;line-height:1}
+#notesView #notesAdd:focus-visible{min-width:9%;width:11%;padding:0;outline:2px dashed #a16584;outline-offset:2px}
+#statsView .pb-chart-axis-label,#statsView .pb-chart-point-label,#statsView .pb-chart-date-label{fill:#623349;font-weight:700;font-size:14px}
+#statsView .pb-chart-curve{stroke-width:3.2;stroke:#a971c3}
+#statsView .petal-chart-area{fill-opacity:.68}
+#notesView #notesAdd::after{position:absolute;inset:0;display:grid;place-items:center;text-shadow:0 1px #fff9fa}
