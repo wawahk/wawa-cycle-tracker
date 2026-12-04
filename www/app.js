@@ -84,13 +84,15 @@ function periodHistoryLabel(start,end){
 function renderStats(){
  const {starts,avg,period,durations}=cycleStats();
  const measuredCycleCount=Math.max(0,starts.length-1);
- $('#avgCycle').textContent=measuredCycleCount?avg:'—';
- $('#avgCycleUnit').textContent=measuredCycleCount?'วัน · บันทึกจริง':starts.length?'รอรอบถัดไป':'วัน';
+ // Until two actual cycle starts exist, show the configured cycle length as
+ // the estimate. The summary card must agree with the prediction shown below.
+ $('#avgCycle').textContent=starts.length?avg:'—';
+ $('#avgCycleUnit').textContent=measuredCycleCount?'วัน · บันทึกจริง':starts.length?'วัน · ตั้งค่าไว้':'วัน';
  $('#avgPeriod').textContent=starts.length?period:'—';
  $('#avgPeriodUnit').textContent=starts.length?(durations.length?'วัน · บันทึกจริง':'วัน · ตั้งค่าไว้'):'วัน';
- const latest=measuredCycleCount?Math.round((fromKey(starts.at(-1))-fromKey(starts.at(-2)))/86400000):null;
- $('#latestCycle').textContent=latest||'—';
- $('#latestCycleUnit').textContent=latest?'วัน · บันทึกจริง':starts.length?'รอรอบถัดไป':'วัน';
+ const latest=measuredCycleCount?Math.round((fromKey(starts.at(-1))-fromKey(starts.at(-2)))/86400000):starts.length?avg:null;
+ $('#latestCycle').textContent=latest??'—';
+ $('#latestCycleUnit').textContent=measuredCycleCount?'วัน · บันทึกจริง':starts.length?'วัน · คาดการณ์':'วัน';
  const rows=starts.slice().reverse();
  $('#cycleHistory').innerHTML=rows.length?rows.map((start,i)=>{
   const end=actualPeriodEnd(start,rows[i-1]);
