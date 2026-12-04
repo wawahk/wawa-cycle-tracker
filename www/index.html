@@ -4,17 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f4eafa">
-  <meta name="description" content="Pink Bear แอปบันทึกและคาดการณ์รอบเดือนส่วนตัว">
+  <meta name="description" content="Petal Cycle แอปบันทึกและคาดการณ์รอบเดือนส่วนตัว">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/petal-launcher-192.png" type="image/png">
   <link rel="stylesheet" href="pink-bear-master.css?v=2">
-  <link rel="stylesheet" href="pink-bear-panels.css?v=105">
-  <link rel="stylesheet" href="pink-bear-history-stats.css?v=105">
-  <title>Pink Bear</title>
+  <link rel="stylesheet" href="pink-bear-panels.css?v=106">
+  <link rel="stylesheet" href="pink-bear-history-stats.css?v=106">
+  <link rel="stylesheet" href="petal-cycle.css?v=106">
+  <title>Petal Cycle</title>
 </head>
 <body>
   <main class="app-shell">
     <section id="todayView" class="view master-today active" aria-label="วันนี้">
       <div class="master-art" aria-hidden="true"></div>
+      <span id="petalDateNumber" aria-hidden="true"></span>
+      <div id="petalDayRail" role="group" aria-label="วันที่ใกล้เคียง"></div>
       <section class="today-summary" aria-live="polite">
         <span class="today-date pb-visually-hidden" id="todayDate"></span>
         <span class="eyebrow pb-visually-hidden">รอบเดือนปัจจุบัน</span>
@@ -23,8 +27,8 @@
         <button type="button" id="dailyDetailsOpen" class="daily-details-open">อาการ / บันทึก</button>
       </section>
       <div class="today-period-controls" aria-label="บันทึกประจำเดือน">
-        <button type="button" id="startPeriodToday" class="period-action start-action" aria-label="เริ่มประจำเดือนวันนี้"><small id="startPeriodState" aria-hidden="true"></small></button>
-        <button type="button" id="endPeriodToday" class="period-action end-action" aria-label="บันทึกวันหมดประจำเดือนวันนี้"><small id="endPeriodState" aria-hidden="true"></small></button>
+        <button type="button" id="startPeriodToday" class="period-action start-action" aria-label="เริ่มประจำเดือนวันนี้"><small id="startPeriodState" aria-hidden="true"></small><span id="petalStartDate" class="petal-period-date" aria-hidden="true">—</span></button>
+        <button type="button" id="endPeriodToday" class="period-action end-action" aria-label="บันทึกวันหมดประจำเดือนวันนี้"><small id="endPeriodState" aria-hidden="true"></small><span id="petalEndDate" class="petal-period-date" aria-hidden="true">—</span></button>
       </div>
       <div id="flowChoices" class="flow-choices" role="group" aria-label="เลือกปริมาณประจำเดือน"></div>
     </section>
@@ -40,6 +44,7 @@
         <div class="weekday-row" aria-hidden="true"><span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span></div>
         <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="วันที่ในเดือน"></div>
       </div>
+      <span id="petalCalendarRound" aria-label="รอบในเดือนที่เลือก"></span>
       <div class="calendar-footer">
         <div class="calendar-legend pb-visually-hidden">
           <span><i class="legend-mark actual"></i>ประจำเดือนจริง</span>
@@ -133,6 +138,6 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="local-notifications.bundle.js"></script>
-  <script src="app.js?v=105"></script>
+  <script src="app.js?v=106"></script>
 </body>
 </html>

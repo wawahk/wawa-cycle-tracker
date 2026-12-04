@@ -54,7 +54,7 @@ function persist(){
  const raw=JSON.stringify(data);
  try{const current=localStorage.getItem(DATA_KEY);if(current&&current!==raw){try{if(validData(JSON.parse(current)))localStorage.setItem(BACKUP_KEY,current)}catch{}}
   localStorage.setItem(DATA_KEY,raw);localStorage.setItem(RECOVERY_KEY,raw);
- }catch(error){console.error('Pink Bear data save failed',error);toast('บันทึกข้อมูลไม่สำเร็จ กรุณาตรวจพื้นที่จัดเก็บในเครื่อง')}
+ }catch(error){console.error('Petal Cycle data save failed',error);toast('บันทึกข้อมูลไม่สำเร็จ กรุณาตรวจพื้นที่จัดเก็บในเครื่อง')}
 }
 function emptyLog(){return {period:false,flow:'',symptoms:[],moods:[],note:'',startDate:'',endDate:''}}
 function dayLog(key=selectedDate){return data.logs[key]||emptyLog()}
@@ -136,12 +136,20 @@ function hasEndOn(key){return Object.values(data.logs).some(log=>log?.endDate===
 
 function renderFlowChoices(){
  const selected=dayLog(dayKey(today)).flow||'';
- $('#flowChoices').innerHTML=['น้อย','ปานกลาง','มาก'].map(label=>`<button type="button" class="flow-choice ${selected===label?'selected':''}" data-flow="${label}" aria-label="ปริมาณประจำเดือน ${label}" aria-pressed="${selected===label}"></button>`).join('');
+ $('#flowChoices').innerHTML=['มาก','ปานกลาง','น้อย'].map(label=>`<button type="button" class="flow-choice ${selected===label?'selected':''}" data-flow="${label}" aria-label="ปริมาณประจำเดือน ${label}" aria-pressed="${selected===label}"></button>`).join('');
 }
 function renderToday(){
  const key=dayKey(today),latest=cycleStarts().filter(start=>start<=key).at(-1),end=latest?actualEndForStart(latest):null,next=predictedStart();
  const actualDay=latest?daysBetween(latest,key)+1:null,left=next?daysBetween(key,next):null;
  $('#todayDate').textContent=formatDate(key,{day:'numeric',month:'long'});
+ $('#petalDateNumber').textContent=String(today.getDate()).padStart(2,'0');
+ $('#petalDayRail').innerHTML=Array.from({length:7},(_,index)=>{
+   const day=addDays(key,index-3),label=formatDate(day,{weekday:'long',day:'numeric',month:'long'});
+   return `<button type="button" data-petal-date="${day}" aria-label="${escapeHtml(label)}"${day===key?' aria-current="date"':''}>${fromKey(day).getDate()}</button>`;
+ }).join('');
+ const shortDate=day=>day?formatDate(day,{day:'numeric',month:'short'}):'—';
+ $('#petalStartDate').textContent=shortDate(latest);
+ $('#petalEndDate').textContent=shortDate(end);
  $('#cycleDay').textContent=latest?(left<=0&&!isActualDay(key)?(left===0?'คาดว่ารอบเริ่มวันนี้':'เลยวันคาดการณ์'):`วันที่ ${actualDay} ของรอบ`):'ยังไม่มีบันทึกรอบเดือน';
  $('#prediction').textContent=left===null?'เริ่มบันทึกเพื่อดูรอบถัดไป':left>0?`อีก ${left} วัน จะมีประจำเดือน`:left===0?'วันนี้คือวันเริ่มที่คาดการณ์ไว้':`เลยวันคาดการณ์ ${Math.abs(left)} วัน`;
  const startedToday=hasStartOn(key),canEnd=Boolean(latest&&!end&&key>=latest);
@@ -156,6 +164,8 @@ function renderToday(){
 function renderCalendar(){
  const year=shownMonth.getFullYear(),month=shownMonth.getMonth();
  $('#monthLabel').textContent=new Intl.DateTimeFormat('th-TH',{month:'long',year:'numeric'}).format(shownMonth);
+ const starts=cycleStarts(),round=starts.findLastIndex(start=>fromKey(start).getFullYear()===year&&fromKey(start).getMonth()===month);
+ $('#petalCalendarRound').textContent=`รอบที่ ${round<0?'—':round+1}`;
  const offset=new Date(year,month,1,12).getDay(),days=new Date(year,month+1,0,12).getDate();let cells='';
  for(let i=0;i<offset;i++)cells+='<span class="calendar-empty" aria-hidden="true"></span>';
  for(let day=1;day<=days;day++){
@@ -233,12 +243,20 @@ function renderHistory(){
  const shownDate=key=>formatDate(key,{day:'numeric',month:'short',year:'numeric'});
  for(const [index,start] of reverse.entries()){
   const end=actualEndForStart(start),days=intervals.get(start),startLabel=shownDate(start),endLabel=end?shownDate(end):'ยังไม่ได้บันทึก';
+  const rangeEnd=end||addDays(start,configuredPeriodLength()-1);
+  const related=Object.entries(data.logs).filter(([key,log])=>log&&key>=start&&key<=rangeEnd&&(!log.startDate||log.startDate===start));
+  const flows=related.map(([,log])=>log.flow).filter(flow=>FLOW_LEVELS.some(([label])=>label===flow));
+  const flow=[...FLOW_LEVELS].reverse().find(([label])=>flows.includes(label))?.[0]||'ยังไม่ระบุ';
+  const note=related.map(([,log])=>log.note?.trim()||(log.symptoms||[]).join(' · ')).find(Boolean)||'ยังไม่มีบันทึก';
+  const short=key=>formatDate(key,{day:'numeric',month:'short'});
+  const mixedYear=end&&fromKey(start).getFullYear()!==fromKey(end).getFullYear();
+  const range=mixedYear?actualRangeText(start,end):(`${short(start)} – ${end?short(end):'ยังไม่ระบุ'}`);
   const badge=days===undefined?'—':String(days)+' วัน';
   const spoken=days===undefined?'ยังไม่มีความยาวรอบที่บันทึกจริง':('รอบ '+days+' วัน จากรอบก่อน');
-  const label='เริ่ม '+startLabel+' สิ้นสุด '+endLabel+' '+spoken+' แตะเพื่อแก้ไข';
+  const label='เริ่ม '+startLabel+' สิ้นสุด '+endLabel+' '+spoken+' · ปริมาณ '+flow+' · '+note+' · แตะเพื่อแก้ไข';
   rows.push(`<article class="pb-history-row" data-tint="${index%4}">
     <button type="button" class="pb-history-open" data-edit="${escapeHtml(start)}" aria-label="${escapeHtml(label)}">
-      <span class="pb-history-dates"><span><b>เริ่ม:</b> <span>${escapeHtml(startLabel)}</span></span><span><b>สิ้นสุด:</b> <span>${escapeHtml(endLabel)}</span></span></span>
+      <span class="pb-history-dates"><span class="petal-history-range">${escapeHtml(range)}</span><span class="petal-history-flow">ปริมาณ: ${escapeHtml(flow)}</span><span class="petal-history-note">บันทึก: ${escapeHtml(note)}</span></span>
       <span class="pb-history-badge"><span>รอบ</span><strong>${escapeHtml(badge)}</strong></span>
     </button>
   </article>`);
@@ -298,17 +316,18 @@ function renderStats(){
  const axis=[0,1,2,3,4].map(i=>axisMin+i*(axisMax-axisMin)/4);
  const points=observed.map((item,index)=>({item,x:index*(x2-x1-36)/Math.max(1,observed.length-1)+x1+18+(observed.length===1?(x2-x1-36)/2:0),y:y(item.days)}));
  const grid=axis.map(value=>`<line x1="${x1}" y1="${fmt(y(value))}" x2="${x2}" y2="${fmt(y(value))}" class="pb-chart-grid"/><text x="${x1-7}" y="${fmt(y(value)+3)}" text-anchor="end" class="pb-chart-axis-label">${Math.round(value)} วัน</text>`).join('');
+ const area=points.length>1?`<polygon class="petal-chart-area" points="${fmt(points[0].x)},${y2} ${points.map(p=>fmt(p.x)+','+fmt(p.y)).join(' ')} ${fmt(points.at(-1).x)},${y2}"/>`:'';
  const line=points.length>1?`<polyline class="pb-chart-curve" points="${points.map(p=>fmt(p.x)+','+fmt(p.y)).join(' ')}"/>`:'';
  const hearts=points.map(p=>{
   const mx=fmt(p.x),my=fmt(p.y),ty=Math.max(5,p.y-34),month=formatDate(p.item.date,{month:'short'}),yr=String(fromKey(p.item.date).getFullYear()+543);
-  return `<g transform="translate(${mx} ${my})"><path class="pb-chart-heart" d="M0 6 C-2 3 -8 0 -7 -4 C-6 -8 -2 -8 0 -5 C2 -8 6 -8 7 -4 C8 0 2 3 0 6Z"/></g>
+  return `<g transform="translate(${mx} ${my})"><path class="pb-chart-heart" d="M0 -4 C-3 -9 -9 -6 -6 -1 C-10 2 -7 7 -2 6 C0 11 5 8 5 4 C11 3 10 -3 5 -4 C5 -9 1 -9 0 -4Z"/><circle r="2.2" fill="#fff1db"/></g>
     <rect class="pb-chart-tag" x="${fmt(p.x-27)}" y="${fmt(ty)}" width="54" height="22" rx="8"/>
     <text class="pb-chart-point-label" x="${mx}" y="${fmt(ty+15)}" text-anchor="middle">${p.item.days} วัน</text>
     <text class="pb-chart-date-label" x="${mx}" y="186" text-anchor="middle">${escapeHtml(month)}<tspan x="${mx}" dy="17">${escapeHtml(yr)}</tspan></text>`;
  }).join('');
  const alt='ความยาวรอบเดือนที่บันทึกจริง '+observed.map(i=>formatDate(i.date,{month:'short',year:'numeric'})+' '+i.days+' วัน').join(', ');
  chart.setAttribute('aria-label',alt);
- chart.innerHTML=`<svg viewBox="0 0 330 213" aria-hidden="true"><g>${grid}</g><path class="pb-chart-axes" d="M${x1} ${y1-9}V${y2}H${x2+5}"/>${line}${hearts}</svg>`;
+ chart.innerHTML=`<svg viewBox="0 0 330 213" aria-hidden="true"><g>${grid}</g><path class="pb-chart-axes" d="M${x1} ${y1-9}V${y2}H${x2+5}"/>${area}${line}${hearts}</svg>`;
 }
 function refresh(){renderToday();renderCalendar();renderHistory();renderStats()}
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}
@@ -352,6 +371,7 @@ document.addEventListener('click',event=>{
  const flow=event.target.closest('.flow-choice');if(flow){recordFlow(dayKey(today),flow.dataset.flow);return}
  const detail=event.target.closest('.detail-choice');if(detail&&dailyDraft){const group=detail.dataset.detailGroup,list=dailyDraft[group]||[];dailyDraft[group]=list.includes(detail.dataset.value)?list.filter(item=>item!==detail.dataset.value):[...list,detail.dataset.value];renderDailyChoices();return}
  const calendarDay=event.target.closest('.calendar-day[data-date]');if(calendarDay){selectedDate=calendarDay.dataset.date;renderCalendar();openPeriodDialog(selectedDate);return}
+ const rail=event.target.closest('[data-petal-date]');if(rail){openPeriodDialog(rail.dataset.petalDate);return}
  const editSelected=event.target.closest('#editSelected');if(editSelected){openPeriodDialog(selectedDate);return}
  const edit=event.target.closest('[data-edit]');if(edit){openPeriodDialog(edit.dataset.edit);return}
  const dailyEdit=event.target.closest('[data-daily-edit]');if(dailyEdit){openDailyDialog(dailyEdit.dataset.dailyEdit);return}
@@ -397,24 +417,24 @@ $('#settingsSave').addEventListener('click',()=>{
  persist();$('#settingsDialog').close();refresh();syncPeriodReminder({requestPermission:true});toast('บันทึกการตั้งค่าแล้ว');
 });
 $('#exportBtn').addEventListener('click',()=>{
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=`pink-bear-backup-${dayKey(today)}.json`;link.click();URL.revokeObjectURL(link.href);toast('ส่งออกข้อมูลสำรองแล้ว');
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=`petal-cycle-backup-${dayKey(today)}.json`;link.click();URL.revokeObjectURL(link.href);toast('ส่งออกข้อมูลสำรองแล้ว');
 });
 $('#importFile').addEventListener('change',async event=>{
  const file=event.target.files?.[0];if(!file)return;
- try{const parsed=JSON.parse(await file.text());if(!validData(parsed))throw new Error('invalid backup');if(confirm('นำเข้าข้อมูลนี้แทนข้อมูลในเครื่องหรือไม่?')){data={logs:parsed.logs,settings:{...DEFAULTS,...parsed.settings}};persist();refresh();syncPeriodReminder();$('#settingsDialog').close();toast('นำเข้าข้อมูลแล้ว')}}catch{toast('ไฟล์นี้ไม่ใช่ข้อมูลสำรองของ Pink Bear')}event.target.value='';
+ try{const parsed=JSON.parse(await file.text());if(!validData(parsed))throw new Error('invalid backup');if(confirm('นำเข้าข้อมูลนี้แทนข้อมูลในเครื่องหรือไม่?')){data={logs:parsed.logs,settings:{...DEFAULTS,...parsed.settings}};persist();refresh();syncPeriodReminder();$('#settingsDialog').close();toast('นำเข้าข้อมูลแล้ว')}}catch{toast('ไฟล์นี้ไม่ใช่ข้อมูลสำรองของ Petal Cycle')}event.target.value='';
 });
 
 const PERIOD_REMINDER_ID=26112601;
 async function syncPeriodReminder({requestPermission=false}={}){
- const plugin=window.PinkBearLocalNotifications;if(!plugin){if(requestPermission)toast('การแจ้งเตือนทำงานในแอป Pink Bear บนโทรศัพท์');return}
+ const plugin=window.PinkBearLocalNotifications;if(!plugin){if(requestPermission)toast('การแจ้งเตือนทำงานในแอป Petal Cycle บนโทรศัพท์');return}
  try{
   const pending=await plugin.getPending();if(pending.notifications?.some(item=>item.id===PERIOD_REMINDER_ID))await plugin.cancel({notifications:[{id:PERIOD_REMINDER_ID}]});
   const next=predictedStart(),reminderDays=Number(data.settings.reminderDays)||0;if(!next||reminderDays<=0)return;
   const fireAt=fromKey(next);fireAt.setDate(fireAt.getDate()-reminderDays);const [hour,minute]=(data.settings.reminderTime||'09:00').split(':').map(Number);fireAt.setHours(hour||0,minute||0,0,0);
   const now=new Date();if(fireAt<=now){if(dayKey(fireAt)===dayKey(now)&&next>=dayKey(now))fireAt.setTime(now.getTime()+60000);else return}
-  let permission=await plugin.checkPermissions();if(permission.display!=='granted'){if(!requestPermission)return;permission=await plugin.requestPermissions();if(permission.display!=='granted'){toast('กรุณาอนุญาตการแจ้งเตือนให้ Pink Bear');return}}
+  let permission=await plugin.checkPermissions();if(permission.display!=='granted'){if(!requestPermission)return;permission=await plugin.requestPermissions();if(permission.display!=='granted'){toast('กรุณาอนุญาตการแจ้งเตือนให้ Petal Cycle');return}}
   const label=formatDate(next,{day:'numeric',month:'long'}),body=data.settings.hideDetails?'ใกล้ถึงวันรอบเดือนที่คาดการณ์ไว้':`คาดว่าประจำเดือนจะมา ${label}`;
-  await plugin.schedule({notifications:[{id:PERIOD_REMINDER_ID,title:'Pink Bear · เตือนรอบเดือน',body,schedule:{at:fireAt},isExactNotification:false,autoCancel:true}]});
+  await plugin.schedule({notifications:[{id:PERIOD_REMINDER_ID,title:'Petal Cycle · เตือนรอบเดือน',body,schedule:{at:fireAt},isExactNotification:false,autoCancel:true}]});
  }catch(error){console.error('Period reminder scheduling failed',error);if(requestPermission)toast('ตั้งการแจ้งเตือนไม่สำเร็จ กรุณาตรวจสิทธิ์แจ้งเตือน')}
 }
 

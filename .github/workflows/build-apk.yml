@@ -1,4 +1,4 @@
-name: Build Cycle Buddy APK
+name: Build Petal Cycle APK
 
 on:
   push:
@@ -60,6 +60,12 @@ jobs:
           npx @capacitor/assets generate --android --iconBackgroundColor '#f4eafa'
           npx cap sync android
 
+      - name: Install approved Petal Cycle launcher resources
+        run: |
+          set -euo pipefail
+          unzip -oq build-assets/petal-cycle-launcher.zip -d android/app/src/main/res
+          grep -F '>Petal Cycle<' android/app/src/main/res/values/strings.xml
+
       - name: Apply stable signing key and increasing app version
         env:
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
@@ -118,6 +124,13 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | tee signed-cert.txt
           grep -Fx "Signer #1 certificate SHA-256 digest: efd5896117fa413483b8e883f6120eba240795133cbe4b00c1a2132b9689b276" signed-cert.txt
 
+      - name: Verify app identity and launcher
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging android/app/build/outputs/apk/debug/app-debug.apk > badge.txt
+          grep -F "package: name='com.wawa.cyclebuddy'" badge.txt
+          grep -Fx "application-label:'Petal Cycle'" badge.txt
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -133,6 +146,6 @@ jobs:
           if gh release view cycle-buddy-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload cycle-buddy-latest android/app/build/outputs/apk/debug/app-debug.apk --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create cycle-buddy-latest android/app/build/outputs/apk/debug/app-debug.apk --repo "$GITHUB_REPOSITORY" --title "Wawa Cycle Tracker — latest APK" --notes "Debug APK for testing the current cycle tracker build."
+            gh release create cycle-buddy-latest android/app/build/outputs/apk/debug/app-debug.apk --repo "$GITHUB_REPOSITORY" --title "Petal Cycle — latest APK" --notes "Debug APK for testing the current cycle tracker build."
           fi
 
