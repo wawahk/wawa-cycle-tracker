@@ -1,0 +1,104 @@
+/* Live history and statistics; backgrounds retain the approved 384×768 artwork. */
+#notesView,#statsView{container-type:inline-size}
+#notesView #historyList{
+  left:5.75%;top:27.99%;width:88.55%;height:49.35%;
+  padding:0 .25cqw .35cqw 0;gap:2.60cqw;
+  scrollbar-width:none;overflow:auto;overscroll-behavior:contain;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+#notesView #historyList::-webkit-scrollbar{display:none}
+#notesView .pb-history-row{
+  position:relative;flex:0 0 auto;width:100%;
+  aspect-ratio:334/85;min-height:0;
+  border:0;border-radius:0;background:url('assets/master-105/history-card.webp') center/100% 100% no-repeat;
+  color:#78465b;
+}
+#notesView .pb-history-open{
+  position:absolute;inset:0;width:100%;height:100%;
+  background:transparent;border:0;border-radius:7cqw;color:inherit;text-align:left;
+  padding:0;font-size:inherit;
+}
+#notesView .pb-history-open:focus-visible,#notesView .pb-history-remove:focus-visible,
+#statsView #statsHistoryButton:focus-visible{
+  outline:2px solid #9e4b72;outline-offset:-2px
+}
+#notesView .pb-history-dates{
+  position:absolute;left:23%;top:19%;right:28%;height:62%;
+  display:flex;flex-direction:column;justify-content:center;gap:.5cqw;
+  font-size:clamp(10px,4.16cqw,18px);font-weight:650;line-height:1.18;
+  white-space:nowrap;
+}
+#notesView .pb-history-dates b{font-weight:750}
+#notesView .pb-history-note-text{
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(8px,3.1cqw,14px)
+}
+#notesView .pb-history-badge{
+  position:absolute;top:9%;right:4.05%;width:23.4%;height:82%;
+  border-radius:43% 43% 43% 43%;background:#efd0db;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  font-size:clamp(9px,3.7cqw,16px);line-height:1.15;font-weight:650;text-align:center;
+  box-shadow:0 0 0 2px #fff3 inset;
+  pointer-events:none;
+}
+#notesView [data-tint="1"] .pb-history-badge{background:#dbede5}
+#notesView [data-tint="2"] .pb-history-badge{background:#ecdcf4}
+#notesView [data-tint="3"] .pb-history-badge{background:#dbe9f7}
+#notesView .pb-history-badge strong{font-size:clamp(10px,4.72cqw,20px);line-height:1.26;font-weight:760}
+#notesView .pb-history-remove{
+  position:absolute;right:1.2%;top:2.7%;width:5.8cqw;height:5.8cqw;min-width:19px;min-height:19px;
+  display:grid;place-items:center;padding:0;color:#ad6a82;
+  border:0;border-radius:999px;background:#fff8f6d9;font-size:clamp(12px,4.7cqw,20px);line-height:.85;
+}
+#notesView .pb-history-empty{
+  align-self:center;text-align:center;margin:7cqw 0 0;color:#855067;
+  font-weight:650;font-size:clamp(11px,4.05cqw,18px);line-height:1.55
+}
+#notesView #notesAdd,#statsView #settingsBtn{
+  position:absolute;top:82.8%;left:50%;right:auto;transform:translateX(-50%);
+  min-width:27%;min-height:0;height:4.2%;padding:0 .9em;
+  border:1px dashed #dfacc2;border-radius:999px;color:#924b68;
+  background:#fff8f3ee;
+  font-size:clamp(10px,3.36cqw,15px);font-weight:750;line-height:1;
+}
+#statsView .stats-summary{display:contents}
+#statsView .stats-summary .stat-card{
+  position:absolute;z-index:2;top:31.65%;width:35%;height:6.15%;
+  left:9.65%;padding:0;margin:0;
+  display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:1.9cqw;
+  background:transparent;box-shadow:none;border:0;white-space:nowrap;line-height:1.08;
+}
+#statsView .stats-summary .stat-card:nth-child(2){left:57.65%}
+#statsView .stats-summary .stat-card>span{
+  position:absolute;width:1px;height:1px;overflow:hidden;
+  clip-path:inset(50%);border:0;padding:0;margin:0;opacity:0;pointer-events:none
+}
+#statsView .stats-summary .stat-card strong{
+  display:block;margin:0;color:#9a5571;
+  font-size:clamp(24px,10cqw,43px);font-weight:850;line-height:1.15;
+}
+#statsView .stats-summary .stat-card small{
+  display:block;color:#825368;font-weight:650;font-size:clamp(12px,5.15cqw,22px);line-height:1.15;
+}
+#statsView #statsHistoryButton{
+  left:21%;top:43.75%;width:59%;height:6%;z-index:3;
+  padding:0;border:0;border-radius:5cqw;color:transparent;background:transparent;text-shadow:none;
+}
+#statsView #cycleChart{
+  left:7.0%;top:49.74%;width:85.94%;height:27.74%;
+  padding:0;border:0;border-radius:0;overflow:visible;background:transparent;display:grid;place-items:center;
+}
+#statsView #cycleChart svg{display:block;width:100%;height:100%;font-family:inherit}
+#statsView .pb-chart-grid{stroke:#dcd5da;stroke-width:.8;stroke-dasharray:2.5 3;fill:none}
+#statsView .pb-chart-axes{stroke:#ae8597;stroke-width:1.15;fill:none}
+#statsView .pb-chart-curve{stroke:#dfa0b7;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#statsView .pb-chart-heart{fill:#efb5ca;stroke:#dc92ad;stroke-width:.85}
+#statsView .pb-chart-tag{fill:#fffaf5;stroke:#f4e6ed;stroke-width:.8}
+#statsView .pb-chart-axis-label,#statsView .pb-chart-point-label,#statsView .pb-chart-date-label{fill:#785467;font-weight:650;font-size:13px}
+#statsView .pb-chart-empty{text-align:center;padding:0 8%;color:#815268;font-weight:650;font-size:clamp(11px,4.12cqw,18px);line-height:1.55}
+#statsView .pb-chart-empty small{display:block;margin-top:3cqw;font-size:.86em;font-weight:550}
+
+#statsView #statsHistoryButton{position:absolute;pointer-events:auto} 
+#notesView .pb-history-remove{display:none}
+/* Keep four full cards in the visible window, independent of Android display aspect. */
+#notesView #historyList{--row-gap:2.60cqw;gap:var(--row-gap);scroll-snap-type:y proximity}
+#notesView .pb-history-row{aspect-ratio:auto;height:calc((100% - 3 * var(--row-gap)) / 4);scroll-snap-align:start}
