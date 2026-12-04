@@ -107,3 +107,32 @@
   border:0;border-radius:0;pointer-events:none;z-index:-1;
   background:var(--petal-marker-outline) no-repeat center/contain;
 }
+
+/* A full flower badge surrounds each number, with a matching enamel edge. */
+#calendarView .calendar-day{
+  --petal-marker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 4C24 -.4 31 1.3 32 8C38 8.2 41 14.4 37.4 20C41 25.6 38 31.8 32 32C31 38.7 24 40.4 20 36C16 40.4 9 38.7 8 32C2 31.8 -1 25.6 2.6 20C-1 14.4 2 8.2 8 8C9 1.3 16 -.4 20 4Z'/%3E%3C/svg%3E");
+  --petal-badge-edge:#b38ac6;
+  --petal-badge-light:#fdf0fa;
+  --petal-badge-fill:#ead6f1;
+}
+#calendarView .calendar-day:is(.actual,.estimate,.fertile,.today,.selected)::before,
+#calendarView .calendar-day:is(.actual,.estimate,.fertile,.today,.selected)::after{
+  content:"";display:block;position:absolute;inset:auto;
+  left:50%;top:50%;pointer-events:none;border:0;border-radius:0;
+  width:110%;height:106%;max-width:12.25cqw;max-height:11.1cqw;
+  -webkit-mask:var(--petal-marker) no-repeat center/contain;
+  mask:var(--petal-marker) no-repeat center/contain;
+  z-index:-2;translate:-50% -50%;
+}
+#calendarView .calendar-day:is(.actual,.estimate,.fertile,.today,.selected)::before{
+  background:var(--petal-selected-edge,var(--petal-badge-edge));
+}
+#calendarView .calendar-day:is(.actual,.estimate,.fertile,.today,.selected)::after{
+  background:radial-gradient(circle at 32% 27%,var(--petal-badge-light) 0,transparent 43%),var(--petal-badge-fill);
+  z-index:-1;transform:scale(.895);
+}
+#calendarView .calendar-day.actual{--petal-badge-edge:#d381a6;--petal-badge-fill:#f3b8cf;--petal-badge-light:#ffe8f0}
+#calendarView .calendar-day.estimate{--petal-badge-edge:#aa81c7;--petal-badge-fill:#dcc1ef;--petal-badge-light:#f8ebff}
+#calendarView .calendar-day.fertile:not(.actual):not(.estimate){--petal-badge-edge:#d9ad81;--petal-badge-fill:#f7ddbd;--petal-badge-light:#fff0d9}
+#calendarView .calendar-day:is(.today,.selected){--petal-selected-edge:#9f6ab9}
+#calendarView .calendar-day:is(.today,.selected)::after{transform:scale(.875)}
