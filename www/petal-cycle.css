@@ -72,3 +72,38 @@
 .bottom-nav .nav-item{margin:6% 4% 7%;min-width:0;border-radius:23%;background:transparent}
 #petalDayRail button:focus-visible,#calendarGrid button:focus-visible{outline:2px solid #97466e;outline-offset:-2px}
 @media(max-height:650px){#todayView #dailyDetailsOpen{font-size:8px}#todayView .flow-choice:not(:has(>span)):after{font-size:9px}}
+
+/* Master calendar markers: use petal silhouettes, never painted circles.
+   These layers draw the state without changing hit targets, dates, or stored data. */
+#calendarView .calendar-day {
+  --petal-marker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 6C25 1 32 4 33 12C40 15 40 22 34 27C35 34 28 39 22 35C16 40 9 37 8 30C1 28 0 20 6 15C5 8 12 3 20 6Z'/%3E%3C/svg%3E");
+  --petal-marker-outline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 6C25 1 32 4 33 12C40 15 40 22 34 27C35 34 28 39 22 35C16 40 9 37 8 30C1 28 0 20 6 15C5 8 12 3 20 6Z' fill='none' stroke='%23a06aae' stroke-width='2.1' stroke-linejoin='round'/%3E%3C/svg%3E");
+  position:relative;
+  isolation:isolate;
+}
+#calendarView .calendar-day:is(.actual,.estimate,.fertile,.today,.selected){
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
+}
+#calendarView .calendar-day.selected:not(:focus-visible){outline:none}
+#calendarView .calendar-day:is(.actual,.estimate,.fertile,.today,.selected)::before{
+  content:"";display:block;position:absolute;
+  inset:auto;left:50%;top:50%;translate:-50% -50%;
+  width:96%;height:98%;max-width:10.7cqw;max-height:10.7cqw;
+  pointer-events:none;border:0;border-radius:0;
+  background:var(--petal-fill,#f0dff2);
+  -webkit-mask:var(--petal-marker) no-repeat center/contain;
+  mask:var(--petal-marker) no-repeat center/contain;
+  z-index:-2;
+}
+#calendarView .calendar-day.actual{--petal-fill:#f3b4ca}
+#calendarView .calendar-day.estimate{--petal-fill:#ddc5ee}
+#calendarView .calendar-day.fertile:not(.actual):not(.estimate){--petal-fill:#f7e2ca;background:transparent}
+#calendarView .calendar-day:is(.today,.selected)::after{
+  content:"";display:block;position:absolute;
+  inset:auto;left:50%;top:50%;translate:-50% -50%;
+  width:96%;height:98%;max-width:10.7cqw;max-height:10.7cqw;
+  border:0;border-radius:0;pointer-events:none;z-index:-1;
+  background:var(--petal-marker-outline) no-repeat center/contain;
+}
