@@ -25,7 +25,14 @@ let dailyDraft=null;
 function validData(value){return value&&typeof value==='object'&&value.logs&&typeof value.logs==='object'&&value.settings&&typeof value.settings==='object'}
 function loadData(){
  let saved=null,primary='';
- try{primary=localStorage.getItem(DATA_KEY)||'';if(primary)saved=JSON.parse(primary)}catch{}
+ try{
+  primary=localStorage.getItem(DATA_KEY)||'';
+  if(primary)saved=JSON.parse(primary);
+  if(validData(saved)){
+   if(!localStorage.getItem(BACKUP_KEY))localStorage.setItem(BACKUP_KEY,primary);
+   localStorage.setItem(RECOVERY_KEY,primary);
+  }
+ }catch{}
  if(!validData(saved)){
   for(const key of [RECOVERY_KEY,BACKUP_KEY]){try{const candidate=JSON.parse(localStorage.getItem(key)||'null');if(validData(candidate)){saved=candidate;try{localStorage.setItem(DATA_KEY,JSON.stringify(candidate))}catch{};break}}catch{}}
  }
