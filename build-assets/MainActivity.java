@@ -1,12 +1,19 @@
 package com.wawa.cyclebuddy;
 
 import android.content.res.Configuration;
+import android.os.Bundle;
 import android.webkit.WebView;
 
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(PetalRemindersPlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+
     // Fixed-scale illustrated plates have text bound to artwork. Stop WebView's
     // second text-only scale from separating these labels from their touch targets.
     // Keep Android's device-level display zoom and other accessibility settings.

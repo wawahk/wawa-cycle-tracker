@@ -66,13 +66,14 @@ jobs:
           unzip -oq build-assets/petal-cycle-launcher.zip -d android/app/src/main/res
           grep -F '>Petal Cycle<' android/app/src/main/res/values/strings.xml
 
-      - name: Set fixed master typography policy in Android WebView
+      - name: Install native continuous reminders and retain fixed artwork typography
+        run: python3 tools/install-native-reminders.py
+
+      - name: Verify native recurrence math
         run: |
-          set -euo pipefail
-          native_activity=android/app/src/main/java/com/wawa/cyclebuddy/MainActivity.java
-          test -s "$native_activity"
-          install -m 644 build-assets/MainActivity.java "$native_activity"
-          grep -F 'setTextZoom(100)' "$native_activity"
+          mkdir -p /tmp/petal-rule-test
+          javac -d /tmp/petal-rule-test build-assets/PeriodRule.java tools/PeriodRuleTest.java
+          java -cp /tmp/petal-rule-test com.wawa.cyclebuddy.PeriodRuleTest
 
       - name: Apply stable signing key and increasing app version
         env:
