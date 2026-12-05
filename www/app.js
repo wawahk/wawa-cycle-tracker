@@ -70,9 +70,22 @@ function cycleStarts(){
 function cycleIntervals(){
  const starts=cycleStarts();return starts.slice(1).map((date,i)=>({start:starts[i],date,days:daysBetween(starts[i],date)})).filter(item=>item.days>=15&&item.days<=60);
 }
-function effectiveCycleLength(){const measured=cycleIntervals().slice(-3).map(item=>item.days);return measured.length?Math.round(measured.reduce((a,b)=>a+b,0)/measured.length):currentCycleLength()}
+function effectiveCycleLength(){const measured=cycleIntervals().slice(-3).map(item=>item.days);return measured.length?Math.round(measured.reduce((a,b)=>a+b,0)/measured.length):Math.round(currentCycleLength())}
 function predictedStart(){const starts=cycleStarts();return starts.length?addDays(starts.at(-1),effectiveCycleLength()):null}
-function predictedStarts(count=10){const first=predictedStart();if(!first)return [];const cycle=effectiveCycleLength(),out=[];for(let i=0;i<count;i++)out.push(addDays(first,i*cycle));return out}
+// Project the cycle directly for the requested calendar date instead of
+// materializing a limited list of future occurrences.
+function projectionAt(key){
+ const first=predictedStart(),cycle=Math.round(effectiveCycleLength());
+ if(!first||!Number.isFinite(cycle)||cycle<1)return null;
+ const elapsed=daysBetween(first,key);
+ if(!Number.isFinite(elapsed))return null;
+ const untilNearestFertileStart=Math.max(0,Math.ceil((elapsed+14)/cycle))*cycle-elapsed;
+ return {
+  inPeriod:elapsed>=0&&elapsed%cycle<configuredPeriodLength(),
+  fertile:untilNearestFertileStart>=14&&untilNearestFertileStart<=19,
+  next:()=>addDays(first,Math.max(0,Math.ceil(elapsed/cycle))*cycle)
+ };
+}
 function cycleEnd(start){
  const next=recordedStartKeys().find(date=>date>start);
  const ends=Object.values(data.logs).map(log=>log?.endDate).filter(date=>date&&date>=start&&(!next||date<next)).sort();return ends[0]||null;
@@ -105,12 +118,11 @@ function dateMarks(key){
   const end=actualEndForStart(start);
   if(!end&&key>=start&&key<=periodEstimateEnd(start)&&!actual)forecast=true;
  }
- for(const start of predictedStarts()){
-  if(key>=start&&key<=periodEstimateEnd(start)&&!actual)forecast=true;
-  const ovulation=addDays(start,-14),fertileStart=addDays(ovulation,-5);
-  if(key>=fertileStart&&key<=ovulation&&!actual)fertile=true;
- }
- if(actual)forecast=false;
+ if(!actual){
+  const projection=projectionAt(key);
+  forecast=Boolean(forecast||projection?.inPeriod);
+  fertile=Boolean(projection?.fertile);
+ }else forecast=false;
  return {actual,forecast,fertile,today:key===dayKey(today)};
 }
 function dayMessage(key){
@@ -130,7 +142,7 @@ function daySummary(key){
  if(marks.actual){const log=data.logs[key]||{};return `${log.flow?`ประจำเดือนจริง · ${log.flow}`:'ประจำเดือนจริง'}`}
  if(marks.forecast)return 'คาดว่ามีประจำเดือน';
  if(marks.fertile)return 'ช่วงเจริญพันธุ์โดยประมาณ';
- const next=predictedStart();if(next){const left=daysBetween(key,next);return left>=0?`คาดว่ารอบถัดไป ${rangeText(next)}`:`เลยกำหนด ${Math.abs(left)} วัน`}
+ const next=key>dayKey(today)?projectionAt(key)?.next():predictedStart();if(next){const left=daysBetween(key,next);return left>=0?`คาดว่ารอบถัดไป ${rangeText(next)}`:`เลยกำหนด ${Math.abs(left)} วัน`}
  return 'ยังไม่มีบันทึกประจำเดือน';
 }
 function hasStartOn(key){return Object.values(data.logs).some(log=>log?.startDate===key)}
