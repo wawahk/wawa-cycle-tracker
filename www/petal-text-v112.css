@@ -1,0 +1,100 @@
+/* Fixed artwork surfaces only. Dialogs and form controls are not shrunk by this fixed-art CSS. */
+@font-face{font-family:PetalThai;src:url(assets/fonts/NotoSansThai-Regular.ttf) format("truetype");font-style:normal;font-weight:400;unicode-range:U+0E00-0E7F}
+@font-face{font-family:PetalThai;src:url(assets/fonts/NotoSansThai-Bold.ttf) format("truetype");font-style:normal;font-weight:600 900;unicode-range:U+0E00-0E7F}
+@font-face{font-family:PetalLatin;src:url(assets/fonts/NotoSans-Regular.ttf) format("truetype");font-style:normal;font-weight:400}
+@font-face{font-family:PetalLatin;src:url(assets/fonts/NotoSans-Bold.ttf) format("truetype");font-style:normal;font-weight:600 900}
+.view{
+  font-family:PetalThai,PetalLatin,"Noto Sans Thai",sans-serif;
+  -webkit-text-size-adjust:none;text-size-adjust:none;
+}
+#petalDateNumber{
+  left:14%;width:33.8%;top:31%;height:10.8%;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6%;place-items:center;
+}
+#petalDateNumber .petal-today-digit{
+  display:grid;place-items:center;width:100%;height:100%;
+}
+#petalDateNumber svg{width:155%;height:100%;max-width:none;display:block;overflow:visible}
+#todayView #cycleDay,#todayView #prediction{
+  left:56.8%;right:8.5%;text-align:center;word-break:normal;overflow-wrap:break-word;
+  line-height:1.3;min-width:0;min-height:0;
+}
+#todayView #cycleDay{top:27.2%;height:4.3%;font-size:min(3.09cqw,13px);font-weight:700}
+#todayView #prediction{top:32.5%;height:8.2%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.33cqw;font-size:min(3.87cqw,16px);font-weight:700}
+#todayView #prediction span{white-space:nowrap}
+#petalDayRail button{font-size:min(3.45cqw,14px);font-variant-numeric:tabular-nums}
+#petalDayRail button[aria-current]{font-size:min(3.75cqw,15px)}
+#todayView .petal-period-date{font-size:min(3.68cqw,15px);font-weight:700;line-height:1.15}
+#todayView #dailyDetailsOpen{font-size:min(2.50cqw,11px)}
+#todayView .flow-choice:not(:has(>span)):after{
+  display:grid;place-items:center;top:58%;height:28%;font-size:min(2.83cqw,12px);
+  color:inherit;white-space:nowrap;line-height:1.15;overflow-wrap:normal;width:100%;max-width:none;
+}
+#todayView .flow-choice:not(:has(>span)){color:var(--petal-ink)}
+#todayView .flow-choice.selected:not(:has(>span)):after{width:100%;height:28%;display:grid}
+#calendarView #monthLabel,#petalCalendarRound{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:.3cqw;white-space:nowrap;
+  font-size:min(3.4cqw,14px);font-weight:700;line-height:1.2;
+}
+#calendarView #monthLabel{left:17.4%;width:17.1%;top:21.45%;height:6.3%}
+#petalCalendarRound{right:16.9%;width:16.3%;top:22.4%;height:6.2%}
+#calendarView #calendarGrid{align-items:stretch;justify-items:stretch;--petal-numeral-size:5.45cqw}
+#calendarView #calendarGrid .calendar-day{
+  justify-self:stretch;align-self:stretch;width:100%;height:100%;min-height:0;
+  min-width:0;margin:0;padding:0;border:0;box-sizing:border-box;
+}
+#calendarView .petal-calendar-numeral{
+  display:grid;place-items:center;position:absolute;inset:0;z-index:1;
+  color:inherit;pointer-events:none;
+}
+#calendarView .petal-calendar-numeral svg{
+  display:block;width:var(--petal-numeral-size);height:4.25cqw;
+}
+#calendarView #calendarGrid .calendar-day:is(.actual,.estimate,.fertile,.today,.selected)::before,
+#calendarView #calendarGrid .calendar-day:is(.actual,.estimate,.fertile,.today,.selected)::after{
+  inset:50% auto auto 50%;translate:-50% -50%;
+  width:87%;height:92%;max-width:9.5cqw;max-height:9.5cqw;
+}
+#notesView .pb-history-row[data-tint] .pb-history-dates{
+  left:13.5%;right:13.5%;bottom:16%;gap:.65cqw;
+  min-width:0;white-space:normal;line-height:1.25;
+}
+#notesView .pb-history-row.pb-history-note[data-tint] .pb-history-dates{top:28%;font-size:min(3.18cqw,13px)}
+#notesView .petal-history-range{
+  font-size:min(3.22cqw,13.3px);white-space:normal;line-height:1.2;font-weight:700;
+  flex:0 0 auto;width:100%;max-width:100%;text-wrap:balance;overflow-wrap:normal;
+}
+#notesView .petal-history-drops{height:3.45cqw;margin:.3cqw 0;flex:0 0 auto}
+#notesView .petal-history-drops i{width:2.55cqw;height:3.45cqw}
+#notesView .petal-history-flow{
+  font-size:min(2.99cqw,12.5px);line-height:1.2;white-space:nowrap;
+  font-weight:700;max-width:100%;flex:0 0 auto;
+}
+#notesView .pb-history-dates .petal-history-note{
+  gap:.9cqw;font-size:min(2.79cqw,11.5px);line-height:1.27;min-width:0;
+  margin-top:.4cqw;font-weight:400;
+}
+#notesView .petal-history-note>span,#notesView .pb-history-note-text{
+  display:block;-webkit-line-clamp:unset;text-align:center;
+  white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;max-width:100%;
+}
+#notesView .pb-history-note-text{
+  font-size:min(2.86cqw,11.5px);line-height:1.3;
+}
+#notesView .petal-history-note i{flex-basis:2.8cqw;height:2.8cqw;margin-top:.27cqw}
+#notesView .pb-history-empty{font-size:min(3.45cqw,14px)}
+#statsView .stats-summary .stat-card{
+  top:32.05%;height:5.0%;gap:1.05cqw;
+  align-items:center;justify-content:center;
+}
+#statsView .stats-summary .stat-card strong{font-size:min(7.1cqw,31px);line-height:1;font-weight:700}
+#statsView .stats-summary .stat-card small{font-size:min(3.18cqw,13.5px);line-height:1;font-weight:700}
+#statsView .pb-chart-empty{
+  width:100%;max-width:100%;padding:1cqw 10%;line-height:1.5;
+  overflow-wrap:break-word;font-size:min(3.42cqw,14px);
+}
+#statsView .pb-chart-empty small{font-size:min(2.82cqw,11.5px);margin-top:2cqw}
+#statsView .pb-chart-axis-label,#statsView .pb-chart-point-label,#statsView .pb-chart-date-label{
+  font-family:PetalThai,PetalLatin,sans-serif;font-size:12px;
+}

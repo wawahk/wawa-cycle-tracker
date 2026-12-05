@@ -138,11 +138,26 @@ function renderFlowChoices(){
  const selected=dayLog(dayKey(today)).flow||'';
  $('#flowChoices').innerHTML=['มาก','ปานกลาง','น้อย'].map(label=>`<button type="button" class="flow-choice ${selected===label?'selected':''}" data-flow="${label}" aria-label="ปริมาณประจำเดือน ${label}" aria-pressed="${selected===label}"></button>`).join('');
 }
+/* Optical centering from the released Noto glyph ink bounds, independent of
+   native Android font ascenders, text size settings, or CSS baseline. */
+const PETAL_DAY_GLYPHS=[["M535 357Q535 242 510.5 160.0Q486 78 431.5 34.0Q377 -10 285 -10Q156 -10 96.0 87.5Q36 185 36 357Q36 473 60.0 555.0Q84 637 139.0 681.0Q194 725 285 725Q413 725 474.0 628.0Q535 531 535 357ZM186 357Q186 235 207.0 173.5Q228 112 285 112Q341 112 363.0 173.0Q385 234 385 357Q385 479 363.0 541.0Q341 603 285 603Q228 603 207.0 541.0Q186 479 186 357Z",36,-10,535,725],["M413 0H262V413Q262 439 263.5 481.0Q265 523 266 555Q261 549 244.5 533.5Q228 518 214 506L132 440L59 531L289 714H413Z",59,0,413,714],["M539 0H40V105L219 286Q273 342 306.0 379.5Q339 417 354.0 447.5Q369 478 369 513Q369 556 345.5 577.0Q322 598 282 598Q241 598 202.0 579.0Q163 560 120 525L38 622Q69 649 103.5 672.0Q138 695 183.5 709.5Q229 724 293 724Q363 724 413.5 698.5Q464 673 491.5 629.5Q519 586 519 531Q519 472 495.5 423.0Q472 374 427.5 326.0Q383 278 320 220L228 134V127H539Z",38,0,539,724],["M511 554Q511 480 466.5 436.0Q422 392 357 376V373Q443 363 487.5 321.0Q532 279 532 208Q532 146 501.5 96.5Q471 47 407.5 18.5Q344 -10 244 -10Q128 -10 38 29V157Q84 134 134.5 122.0Q185 110 228 110Q309 110 341.5 138.0Q374 166 374 217Q374 247 359.0 267.5Q344 288 306.5 298.5Q269 309 202 309H148V425H203Q269 425 303.5 437.5Q338 450 350.5 471.5Q363 493 363 521Q363 559 339.5 580.5Q316 602 261 602Q210 602 172.5 584.5Q135 567 109 550L39 654Q81 684 137.5 704.0Q194 724 272 724Q382 724 446.5 679.5Q511 635 511 554Z",38,-10,532,724],["M555 148H469V0H322V148H17V253L330 714H469V265H555ZM322 386Q322 409 323.0 442.0Q324 475 325.5 503.5Q327 532 328 541H324Q315 521 305.0 502.0Q295 483 281 463L150 265H322Z",17,0,555,714],["M300 456Q365 456 416.0 431.0Q467 406 496.5 358.0Q526 310 526 239Q526 123 454.0 56.5Q382 -10 241 -10Q185 -10 135.5 0.0Q86 10 49 29V159Q86 140 138.0 126.5Q190 113 236 113Q303 113 338.5 140.5Q374 168 374 226Q374 334 231 334Q203 334 173.0 328.5Q143 323 123 318L63 350L90 714H477V586H222L209 446Q226 449 245.5 452.5Q265 456 300 456Z",49,-10,526,714],["M35 303Q35 365 44.0 425.0Q53 485 75.5 538.5Q98 592 138.5 633.5Q179 675 241.5 698.5Q304 722 393 722Q414 722 442.0 720.5Q470 719 489 715V594Q470 599 447.5 601.5Q425 604 403 604Q314 604 265.5 576.0Q217 548 197.0 497.5Q177 447 174 381H180Q200 416 237.5 440.0Q275 464 335 464Q429 464 484.0 405.0Q539 346 539 238Q539 122 473.5 56.0Q408 -10 296 -10Q223 -10 164.0 23.5Q105 57 70.0 126.5Q35 196 35 303ZM293 111Q337 111 365.0 141.5Q393 172 393 236Q393 288 369.0 318.0Q345 348 296 348Q263 348 238.0 333.5Q213 319 199.0 296.0Q185 273 185 249Q185 216 197.0 184.5Q209 153 233.5 132.0Q258 111 293 111Z",35,-10,539,722],["M111 0 379 587H27V714H539V619L269 0Z",27,0,539,714],["M286 723Q348 723 399.5 704.0Q451 685 482.5 647.0Q514 609 514 551Q514 487 477.5 445.5Q441 404 386 377Q424 357 458.5 330.5Q493 304 514.5 268.5Q536 233 536 185Q536 126 504.5 82.0Q473 38 416.5 14.0Q360 -10 286 -10Q166 -10 100.5 41.0Q35 92 35 181Q35 255 75.0 300.0Q115 345 172 373Q124 403 90.5 445.5Q57 488 57 552Q57 609 89.0 647.0Q121 685 173.5 704.0Q226 723 286 723ZM285 613Q248 613 223.5 594.0Q199 575 199 540Q199 503 225.0 480.0Q251 457 286 440Q320 456 346.0 478.5Q372 501 372 540Q372 575 347.5 594.0Q323 613 285 613ZM175 190Q175 151 202.5 126.0Q230 101 284 101Q340 101 368.0 125.0Q396 149 396 189Q396 216 380.0 236.5Q364 257 340.5 273.5Q317 290 292 304L279 311Q233 289 204.0 260.0Q175 231 175 190Z",35,-10,536,723],["M536 409Q536 348 527.0 287.5Q518 227 495.5 173.5Q473 120 432.5 78.5Q392 37 329.5 13.5Q267 -10 178 -10Q157 -10 129.0 -8.5Q101 -7 82 -3V118Q102 114 124.0 111.0Q146 108 168 108Q257 108 305.5 136.5Q354 165 374.0 215.0Q394 265 397 331H391Q370 296 335.5 272.0Q301 248 233 248Q142 248 87.0 307.0Q32 366 32 474Q32 590 97.5 656.0Q163 722 275 722Q348 722 407.0 688.5Q466 655 501.0 585.5Q536 516 536 409ZM278 601Q234 601 206.0 571.0Q178 541 178 476Q178 424 202.0 394.0Q226 364 275 364Q309 364 333.5 379.0Q358 394 372.0 416.5Q386 439 386 463Q386 496 374.0 528.0Q362 560 338.0 580.5Q314 601 278 601Z",32,-10,536,722]];
+const PETAL_FLIP_GLYPHS=[["M280 -10Q189 -10 135.0 36.0Q81 82 57.5 165.0Q34 248 34 359Q34 470 57.5 552.0Q81 634 135.0 679.0Q189 724 281 724Q368 724 421.5 679.0Q475 634 500.0 551.5Q525 469 525 358Q525 247 500.0 164.5Q475 82 421.0 36.0Q367 -10 280 -10ZM280 55Q336 55 353.0 135.0Q370 215 370 358Q370 501 353.0 580.0Q336 659 281 659Q225 659 207.0 580.0Q189 501 189 358Q189 215 207.0 135.0Q225 55 280 55Z",34,-10,525,724],["M97 0V53H179Q205 53 217.0 67.0Q229 81 229 118V619Q191 573 160.5 544.0Q130 515 100 515Q76 515 59.0 535.0Q42 555 42 589Q72 597 109.5 613.0Q147 629 196 666L266 718H378V118Q378 87 388.0 70.0Q398 53 429 53H510V0Z",42,0,510,718],["M35 0V103L183 254Q245 317 278.0 365.0Q311 413 324.0 457.0Q337 501 337 553Q337 610 316.0 636.5Q295 663 259 663Q208 663 187.5 619.5Q167 576 167 490Q110 490 74.5 512.5Q39 535 39 589Q39 625 63.5 656.0Q88 687 137.0 705.5Q186 724 259 724Q371 724 429.5 679.5Q488 635 488 558Q488 523 475.5 490.0Q463 457 434.0 418.0Q405 379 355.0 327.5Q305 276 230 205L130 110H363Q427 110 446 179L454 210H513L508 0Z",35,0,513,724],["M243 -10Q168 -10 120.5 7.0Q73 24 50.5 51.5Q28 79 28 110Q28 148 53.5 168.0Q79 188 113 188Q113 124 147.0 92.0Q181 60 236 60Q269 60 297.0 73.0Q325 86 342.0 118.0Q359 150 359 207Q359 264 319.0 301.0Q279 338 204 338H142V400H208Q273 400 304.0 440.5Q335 481 335 547Q335 601 314.0 632.0Q293 663 252 663Q216 663 197.5 640.5Q179 618 172.5 582.5Q166 547 166 508Q104 508 70.0 529.5Q36 551 36 597Q36 650 92.0 687.0Q148 724 257 724Q364 724 426.0 681.5Q488 639 488 561Q488 494 444.0 448.5Q400 403 335 381Q375 374 416.0 354.5Q457 335 485.0 299.5Q513 264 513 206Q513 145 490.5 103.5Q468 62 429.5 37.0Q391 12 343.0 1.0Q295 -10 243 -10Z",28,-10,513,724],["M180 0V53H208Q242 53 266.0 65.5Q290 78 290 125V186H13V247L297 714H436V252H540V186H436V125Q436 78 460.0 65.5Q484 53 518 53H531V0ZM83 252H290V427Q290 471 291.5 522.0Q293 573 297 619Q292 607 281.5 587.0Q271 567 258.5 544.5Q246 522 235.0 503.0Q224 484 218 475Z",13,0,540,714],["M245 -10Q170 -10 125.0 7.5Q80 25 60.0 52.5Q40 80 40 111Q40 146 62.0 163.0Q84 180 120 180Q120 152 130.5 124.0Q141 96 165.0 78.0Q189 60 230 60Q263 60 291.0 74.5Q319 89 336.0 124.0Q353 159 353 220Q353 295 317.5 331.5Q282 368 217 368Q179 368 154.0 362.5Q129 357 106 350L60 368L92 714H470L475 532H418L410 566Q406 584 397.0 594.0Q388 604 364 604H156L140 419Q156 425 187.5 429.5Q219 434 250 434Q366 434 436.0 380.5Q506 327 506 220Q506 155 482.5 111.0Q459 67 420.5 40.5Q382 14 336.0 2.0Q290 -10 245 -10Z",40,-10,506,714],["M293 -10Q219 -10 163.0 26.5Q107 63 76.0 138.5Q45 214 45 330Q45 413 62.5 484.5Q80 556 115.0 609.5Q150 663 204.0 693.5Q258 724 330 724Q395 724 433.5 708.5Q472 693 489.5 668.0Q507 643 507 614Q507 583 480.0 559.5Q453 536 387 536Q387 566 381.5 596.0Q376 626 362.0 645.5Q348 665 321 665Q262 665 227.0 596.5Q192 528 186 401Q206 415 239.5 426.5Q273 438 324 438Q415 438 469.5 383.5Q524 329 524 231Q524 124 465.5 57.0Q407 -10 293 -10ZM296 56Q334 56 356.5 95.5Q379 135 379 221Q379 302 354.5 339.5Q330 377 287 377Q260 377 229.5 361.5Q199 346 186 329Q187 185 218.5 120.5Q250 56 296 56Z",45,-10,524,724],["M125 0 391 605H168Q116 605 110 554L104 504H44L49 714H526V665L250 0Z",44,0,526,714],["M273 -10Q190 -10 136.0 16.0Q82 42 56.0 85.5Q30 129 30 182Q30 247 70.5 287.5Q111 328 177 361Q117 396 85.0 440.0Q53 484 53 542Q53 589 75.0 630.5Q97 672 148.0 698.0Q199 724 285 724Q391 724 444.5 674.5Q498 625 498 549Q498 489 461.5 454.0Q425 419 363 387Q453 344 491.0 297.0Q529 250 529 189Q529 95 461.5 42.5Q394 -10 273 -10ZM302 421Q339 442 355.5 472.0Q372 502 372 551Q372 580 361.5 606.0Q351 632 330.5 649.0Q310 666 279 666Q238 666 216.0 634.0Q194 602 194 554Q194 502 222.0 473.5Q250 445 302 421ZM278 47Q329 47 359.5 82.0Q390 117 390 172Q390 221 355.5 253.5Q321 286 244 321Q210 299 187.5 265.0Q165 231 165 178Q165 120 196.0 83.5Q227 47 278 47Z",30,-10,529,724],["M227 -10Q167 -10 131.0 6.5Q95 23 79.0 49.0Q63 75 63 103Q63 125 75.0 140.0Q87 155 112 160Q126 115 154.0 84.0Q182 53 232 53Q362 53 373 343Q351 314 316.0 294.5Q281 275 231 275Q145 275 90.0 328.0Q35 381 35 482Q35 554 62.5 608.5Q90 663 141.5 693.5Q193 724 264 724Q337 724 393.0 689.0Q449 654 481.5 580.0Q514 506 514 388Q514 306 498.0 233.5Q482 161 447.5 106.5Q413 52 358.5 21.0Q304 -10 227 -10ZM274 347Q309 347 334.0 365.5Q359 384 373 414Q372 542 344.0 599.5Q316 657 270 657Q227 657 203.5 614.5Q180 572 180 488Q180 347 274 347Z",35,-10,514,724]];
+function petalDigits(value,flip=false){
+ const source=flip?PETAL_FLIP_GLYPHS:PETAL_DAY_GLYPHS;
+ const glyphs=[...String(value)].map(c=>source[Number(c)]),gap=54;
+ let left=-(glyphs.reduce((sum,g)=>sum+g[3]-g[1],0)+gap*(glyphs.length-1))/2;
+ const paths=glyphs.map(([path,x,y,X,Y])=>{
+  const dx=left-x,dy=(y+Y)/2;left+=X-x+gap;
+  return `<path d="${path}" transform="translate(${dx} ${dy}) scale(1 -1)"/>`;
+ }).join('');
+ return `<svg viewBox="-650 -450 1300 900" aria-hidden="true" focusable="false" fill="currentColor">${paths}</svg>`;
+}
 function renderToday(){
  const key=dayKey(today),latest=cycleStarts().filter(start=>start<=key).at(-1),end=latest?actualEndForStart(latest):null,next=predictedStart();
  const actualDay=latest?daysBetween(latest,key)+1:null,left=next?daysBetween(key,next):null;
  $('#todayDate').textContent=formatDate(key,{day:'numeric',month:'long'});
- $('#petalDateNumber').textContent=String(today.getDate()).padStart(2,'0');
+ const flipDate=String(today.getDate()).padStart(2,'0');
+ $('#petalDateNumber').innerHTML='<span class="pb-visually-hidden">'+flipDate+'</span>'+[...flipDate].map(d=>`<span class="petal-today-digit">${petalDigits(d,true)}</span>`).join('');
  $('#petalDayRail').innerHTML=Array.from({length:7},(_,index)=>{
    const day=addDays(key,index-3),label=formatDate(day,{weekday:'long',day:'numeric',month:'long'});
    return `<button type="button" data-petal-date="${day}" aria-label="${escapeHtml(label)}"${day===key?' aria-current="date"':''}>${fromKey(day).getDate()}</button>`;
@@ -151,7 +166,8 @@ function renderToday(){
  $('#petalStartDate').textContent=shortDate(latest);
  $('#petalEndDate').textContent=shortDate(end);
  $('#cycleDay').textContent=latest?(left<=0&&!isActualDay(key)?(left===0?'คาดว่ารอบเริ่มวันนี้':'เลยวันคาดการณ์'):`วันที่ ${actualDay} ของรอบ`):'ยังไม่มีบันทึกรอบเดือน';
- $('#prediction').textContent=left===null?'เริ่มบันทึกเพื่อดูรอบถัดไป':left>0?`อีก ${left} วัน จะมีประจำเดือน`:left===0?'วันนี้คือวันเริ่มที่คาดการณ์ไว้':`เลยวันคาดการณ์ ${Math.abs(left)} วัน`;
+ const predictions=left===null?['เริ่มบันทึก','เพื่อดูรอบถัดไป']:left>0?[`อีก ${left} วัน`,'จะมีประจำเดือน']:left===0?['คาดว่าเริ่มรอบ','วันนี้']:['เลยวันคาดการณ์',`${Math.abs(left)} วัน`];
+ $('#prediction').innerHTML=predictions.map(line=>'<span>'+escapeHtml(line)+'</span>').join('');
  const startedToday=hasStartOn(key),canEnd=Boolean(latest&&!end&&key>=latest);
  $('#startPeriodState').textContent=startedToday?'✓':'';
  $('#endPeriodState').textContent=end&&key===end?'✓':'';
@@ -163,17 +179,17 @@ function renderToday(){
 }
 function renderCalendar(){
  const year=shownMonth.getFullYear(),month=shownMonth.getMonth();
- $('#monthLabel').textContent=new Intl.DateTimeFormat('th-TH',{month:'long',year:'numeric'}).format(shownMonth);
+ $('#monthLabel').innerHTML=`<span>${escapeHtml(new Intl.DateTimeFormat('th-TH',{month:'long'}).format(shownMonth))}</span><span>${year+543}</span>`;
  const starts=cycleStarts(),round=starts.findLastIndex(start=>fromKey(start).getFullYear()===year&&fromKey(start).getMonth()===month);
- $('#petalCalendarRound').textContent=`รอบที่ ${round<0?'—':round+1}`;
+ $('#petalCalendarRound').innerHTML=`<span>รอบที่</span><span>${round<0?'—':round+1}</span>`;
  const offset=new Date(year,month,1,12).getDay(),days=new Date(year,month+1,0,12).getDate();let cells='';
  for(let i=0;i<offset;i++)cells+='<span class="calendar-empty" aria-hidden="true"></span>';
  for(let day=1;day<=days;day++){
   const key=dayKey(new Date(year,month,day,12)),marks=dateMarks(key),classes=['calendar-day',marks.actual?'actual':'',marks.forecast?'estimate':'',marks.fertile?'fertile':'',marks.today?'today':'',key===selectedDate?'selected':''].filter(Boolean).join(' ');
   const aria=[formatDate(key,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),marks.actual?'ประจำเดือนจริง':'',marks.forecast?'คาดการณ์ประจำเดือน':'',marks.fertile?'ช่วงเจริญพันธุ์':''].filter(Boolean).join(' · ');
-  cells+=`<button type="button" class="${classes}" data-date="${key}" role="gridcell" aria-label="${escapeHtml(aria)}" aria-selected="${key===selectedDate}">${day}</button>`;
+  cells+=`<button type="button" class="${classes}" data-date="${key}" role="gridcell" aria-label="${escapeHtml(aria)}" aria-selected="${key===selectedDate}"><span class="pb-visually-hidden">${day}</span><span class="petal-calendar-numeral" aria-hidden="true">${petalDigits(day)}</span></button>`;
  }
- const used=offset+days,rows=Math.max(5,Math.ceil(used/7));
+ const used=offset+days,rows=Math.max(4,Math.ceil(used/7));
  for(let i=used;i<rows*7;i++)cells+='<span class="calendar-empty" aria-hidden="true"></span>';
  const grid=$('#calendarGrid');grid.style.setProperty('--petal-calendar-rows',rows);grid.innerHTML=cells;
  renderSelectedPanel();
@@ -187,7 +203,8 @@ function periodChoices(){
  const row=(kind,label,active)=>`<div class="period-decision"><span>${label}</span><div class="decision-buttons"><button type="button" data-period-choice="${kind}" data-answer="yes" class="${active?'chosen':''}" aria-pressed="${active}">ใช่</button><button type="button" data-period-choice="${kind}" data-answer="no" class="${!active?'chosen':''}" aria-pressed="${!active}">ไม่</button></div></div>`;
  return row('start','ประจำเดือนเริ่มวันนี้?',start)+row('end','ประจำเดือนหมดวันนี้?',end);
 }
-function openPeriodDialog(key=selectedDate){
+function openPeriodDialog(key=selectedDate,noteKey=key){
+ $('#periodDialog').dataset.noteKey=noteKey;
  selectedDate=key;$('#periodDialogDate').textContent=formatDate(key,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  $('#periodDecisionDialog').innerHTML=periodChoices();$('#flowSelect').value=dayLog(key).flow||'';
  const editingStart=hasStartOn(key)?key:'';
@@ -248,7 +265,9 @@ function renderHistory(){
   const related=Object.entries(data.logs).filter(([key,log])=>log&&key>=start&&key<=rangeEnd&&(!log.startDate||log.startDate===start));
   const flows=related.map(([,log])=>log.flow).filter(flow=>FLOW_LEVELS.some(([label])=>label===flow));
   const flow=[...FLOW_LEVELS].reverse().find(([label])=>flows.includes(label))?.[0]||'ยังไม่ระบุ';
-  const note=related.map(([,log])=>log.note?.trim()||(log.symptoms||[]).join(' · ')).find(Boolean)||'ยังไม่มีบันทึก';
+  const noteEntry=related.find(([,log])=>Boolean(log.note?.trim()||log.symptoms?.length));
+  const note=noteEntry?(noteEntry[1].note?.trim()||noteEntry[1].symptoms.join(' · ')):'ยังไม่มีบันทึก';
+  const noteMore=[...note].length>27;
   const short=key=>formatDate(key,{day:'numeric',month:'short'});
   const mixedYear=end&&fromKey(start).getFullYear()!==fromKey(end).getFullYear();
   const range=mixedYear?actualRangeText(start,end):(`${short(start)} – ${end?short(end):'ยังไม่ระบุ'}`);
@@ -257,8 +276,8 @@ function renderHistory(){
   const spoken=days===undefined?'ยังไม่มีความยาวรอบที่บันทึกจริง':('รอบ '+days+' วัน จากรอบก่อน');
   const label='เริ่ม '+startLabel+' สิ้นสุด '+endLabel+' '+spoken+' · ปริมาณ '+flow+' · '+note+' · แตะเพื่อแก้ไข';
   rows.push(`<article class="pb-history-row" data-tint="${index%4}">
-    <button type="button" class="pb-history-open" data-edit="${escapeHtml(start)}" aria-label="${escapeHtml(label)}">
-      <span class="pb-history-dates"><span class="petal-history-range">${escapeHtml(range)}</span><span class="petal-history-drops" aria-hidden="true">${Array.from({length:3},(_,i)=>`<i class="${i<drops?"filled":""}"></i>`).join("")}</span><span class="petal-history-flow">ปริมาณ: ${escapeHtml(flow)}</span><span class="petal-history-note"><i aria-hidden="true"></i><span>บันทึก: ${escapeHtml(note)}</span></span></span>
+    <button type="button" class="pb-history-open" data-edit="${escapeHtml(start)}" data-note-date="${escapeHtml(noteEntry?.[0]||start)}" aria-label="${escapeHtml(label)}">
+      <span class="pb-history-dates"><span class="petal-history-range">${escapeHtml(range)}</span><span class="petal-history-drops" aria-hidden="true">${Array.from({length:3},(_,i)=>`<i class="${i<drops?"filled":""}"></i>`).join("")}</span><span class="petal-history-flow">ปริมาณ: ${escapeHtml(flow)}</span><span class="petal-history-note"><i aria-hidden="true"></i><span>${noteMore?'แตะเพื่ออ่านบันทึกเต็ม':'บันทึก: '+escapeHtml(note)}</span></span></span>
       <span class="pb-history-badge"><span>รอบ</span><strong>${escapeHtml(badge)}</strong></span>
     </button>
   </article>`);
@@ -272,7 +291,7 @@ function renderHistory(){
   const log=data.logs[key],summary=[...(log.symptoms||[]),...(log.moods||[]),log.note].filter(Boolean).join(' · '),date=shownDate(key);
   rows.push(`<article class="pb-history-row pb-history-note" data-tint="2">
     <button type="button" class="pb-history-open" data-daily-edit="${escapeHtml(key)}" aria-label="${escapeHtml('บันทึก '+date+' '+summary+' แตะเพื่ออ่านหรือแก้ไข')}">
-      <span class="pb-history-dates"><span><b>${escapeHtml(date)}</b></span><span class="pb-history-note-text">${escapeHtml(summary)}</span></span>
+      <span class="pb-history-dates"><span><b>${escapeHtml(date)}</b></span><span class="pb-history-note-text">${[...summary].length>32?'แตะเพื่ออ่านบันทึกเต็ม':escapeHtml(summary)}</span></span>
       <span class="pb-history-badge" aria-hidden="true"><span>บันทึก</span><strong>✎</strong></span>
     </button>
   </article>`);
@@ -375,7 +394,7 @@ document.addEventListener('click',event=>{
  const calendarDay=event.target.closest('.calendar-day[data-date]');if(calendarDay){selectedDate=calendarDay.dataset.date;renderCalendar();openPeriodDialog(selectedDate);return}
  const rail=event.target.closest('[data-petal-date]');if(rail){openPeriodDialog(rail.dataset.petalDate);return}
  const editSelected=event.target.closest('#editSelected');if(editSelected){openPeriodDialog(selectedDate);return}
- const edit=event.target.closest('[data-edit]');if(edit){openPeriodDialog(edit.dataset.edit);return}
+ const edit=event.target.closest('[data-edit]');if(edit){openPeriodDialog(edit.dataset.edit,edit.dataset.noteDate);return}
  const dailyEdit=event.target.closest('[data-daily-edit]');if(dailyEdit){openDailyDialog(dailyEdit.dataset.dailyEdit);return}
  const remove=event.target.closest('[data-delete]');if(remove){removeCycle(remove.dataset.delete);return}
  const dailyRemove=event.target.closest('[data-daily-delete]');if(dailyRemove){if(confirm('ลบบันทึกวันนี้หรือไม่?')){const log=data.logs[dailyRemove.dataset.dailyDelete];if(log){log.note='';log.symptoms=[];log.moods=[];if(!log.period&&!log.flow&&!log.startDate&&!log.endDate)delete data.logs[dailyRemove.dataset.dailyDelete]}persist();refresh();toast('ลบบันทึกแล้ว')}return}
@@ -392,7 +411,7 @@ $('#prevMonth').addEventListener('click',()=>changeMonth(-1));$('#nextMonth').ad
 $('#notesAdd').addEventListener('click',()=>openPeriodDialog(dayKey(today)));
 $('#settingsBtn').addEventListener('click',openSettings);
 $('#statsHistoryButton').addEventListener('click',()=>setView('notesView'));
-$('#selectedDailyNotes').addEventListener('click',()=>{const key=selectedDate;$('#periodDialog').close();openDailyDialog(key)});
+$('#selectedDailyNotes').addEventListener('click',()=>{const key=$('#periodDialog').dataset.noteKey||selectedDate;$('#periodDialog').close();openDailyDialog(key)});
 $('#periodRemove').addEventListener('click',()=>{const key=$('#periodDialog').dataset.editingStart;if(key&&removeCycle(key))$('#periodDialog').close()});
 $('#dailyRemove').addEventListener('click',()=>{if(!confirm('ลบบันทึกอาการ อารมณ์ และข้อความของวันนี้หรือไม่?'))return;const log=data.logs[selectedDate];if(log){log.note='';log.symptoms=[];log.moods=[];if(!log.period&&!log.flow&&!log.startDate&&!log.endDate)delete data.logs[selectedDate]}persist();$('#dailyDialog').close();dailyDraft=null;refresh();toast('ลบบันทึกแล้ว')});
 $('#endOnSelected').addEventListener('click',()=>{
