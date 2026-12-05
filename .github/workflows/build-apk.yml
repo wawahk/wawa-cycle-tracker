@@ -149,3 +149,12 @@ jobs:
             gh release create cycle-buddy-latest android/app/build/outputs/apk/debug/app-debug.apk --repo "$GITHUB_REPOSITORY" --title "Petal Cycle — latest APK" --notes "Debug APK for testing the current cycle tracker build."
           fi
 
+
+      - name: Preserve versioned direct APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          versioned="Petal-Cycle-v${GITHUB_RUN_NUMBER}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$versioned"
+          gh release upload cycle-buddy-latest "$versioned" --repo "$GITHUB_REPOSITORY" --clobber

@@ -173,8 +173,9 @@ function renderCalendar(){
   const aria=[formatDate(key,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),marks.actual?'ประจำเดือนจริง':'',marks.forecast?'คาดการณ์ประจำเดือน':'',marks.fertile?'ช่วงเจริญพันธุ์':''].filter(Boolean).join(' · ');
   cells+=`<button type="button" class="${classes}" data-date="${key}" role="gridcell" aria-label="${escapeHtml(aria)}" aria-selected="${key===selectedDate}">${day}</button>`;
  }
- const used=offset+days;for(let i=used;i<42;i++)cells+='<span class="calendar-empty" aria-hidden="true"></span>';
- $('#calendarGrid').innerHTML=cells;
+ const used=offset+days,rows=Math.max(5,Math.ceil(used/7));
+ for(let i=used;i<rows*7;i++)cells+='<span class="calendar-empty" aria-hidden="true"></span>';
+ const grid=$('#calendarGrid');grid.style.setProperty('--petal-calendar-rows',rows);grid.innerHTML=cells;
  renderSelectedPanel();
 }
 function renderSelectedPanel(){

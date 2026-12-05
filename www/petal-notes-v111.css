@@ -1,0 +1,57 @@
+/* Notes: coordinates measured against the approved 1224×2912 master.
+   Tiles contain artwork only; all personal entries are real HTML controls/text. */
+#notesView .master-art{
+  background-image:url('assets/petal-111/notes.webp');
+  background-position:center;
+}
+#notesView #historyList{
+  top:21.81%;left:4.6729%;width:93.22%;height:47.1%;
+  grid-template-columns:44.86cqw minmax(0,1fr);
+  grid-template-rows:54.67cqw 59.8cqw;
+  grid-auto-rows:54.67cqw;grid-auto-flow:row;align-content:start;
+  padding:0 0 2cqw;gap:0;box-sizing:border-box;
+  overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;scroll-snap-type:none;
+}
+#notesView .pb-history-row[data-tint]{
+  align-self:start;justify-self:start;
+  margin:0;width:46.9626cqw;height:54.9065cqw;
+  background:center / 100% 100% no-repeat url('assets/petal-111/note-0.webp');
+}
+#notesView .pb-history-row[data-tint]:nth-child(4n+1){margin-left:.9346cqw}
+#notesView .pb-history-row[data-tint]:nth-child(4n+2){
+  width:45.3271cqw;height:50.4673cqw;margin-left:.9346cqw;margin-top:9.1121cqw;
+  background-image:url('assets/petal-111/note-1.webp');
+}
+#notesView .pb-history-row[data-tint]:nth-child(4n+3){
+  width:48.5981cqw;height:51.4019cqw;
+  background-image:url('assets/petal-111/note-2.webp');
+}
+#notesView .pb-history-row[data-tint]:nth-child(4n+4){
+  width:47.6636cqw;height:52.1028cqw;margin-left:.7009cqw;margin-top:4.4393cqw;
+  background-image:url('assets/petal-111/note-3.webp');
+}
+#notesView .pb-history-row[data-tint] .pb-history-dates{
+  top:28.8%;left:11%;right:10%;bottom:12%;height:auto;
+  align-items:center;justify-content:flex-start;
+  margin:0;gap:.45cqw;
+}
+#notesView .pb-history-row[data-tint]:nth-child(4n+2) .pb-history-dates{top:21.8%}
+#notesView .pb-history-row[data-tint]:nth-child(4n+3) .pb-history-dates{top:23.4%}
+#notesView .pb-history-row[data-tint]:nth-child(4n+4) .pb-history-dates{
+  top:23.4%;left:10.2%;right:13.6%;
+}
+#notesView .petal-history-range{font-size:clamp(10px,4.35cqw,20px);font-weight:800;line-height:1.2}
+#notesView .petal-history-drops{gap:1.33cqw;height:5.1cqw;margin:.93cqw 0 .45cqw}
+#notesView .petal-history-drops i{width:3.5cqw;height:4.95cqw}
+#notesView .petal-history-flow{font-size:clamp(9px,3.75cqw,17px);line-height:1.16}
+#notesView .pb-history-dates .petal-history-note{
+  gap:1.2cqw;margin-top:1.05cqw;font-size:clamp(9px,3.66cqw,17px);line-height:1.18;
+}
+#notesView .pb-history-empty{
+  margin:0;align-self:start;margin-top:28cqw;grid-column:1/-1;
+}
+#notesView #notesAdd,#notesView #notesAdd:focus-visible{
+  top:75.25%;left:50%;width:11%;min-width:11%;height:5%;
+  background:transparent;opacity:1;border:0;box-shadow:none;padding:0;
+}
+#notesView #notesAdd::after{font-size:clamp(10px,3.8cqw,18px);color:#946681}

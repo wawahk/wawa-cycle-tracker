@@ -1,0 +1,37 @@
+/* 1224 x 2912 approved artwork. The shell preserves the ratio; only live data
+   fields and transparent hit targets are laid over the production PNG artwork. */
+.app-shell,body.keyboard-open .app-shell{
+  width:min(100vw,430px,calc(100dvh * 1224 / 2912));
+  height:auto;aspect-ratio:1224/2912;min-height:0;
+}
+body{display:grid;place-items:center}
+.master-today .master-art{background-image:url('assets/petal-111/today.webp')}
+.master-calendar .master-art{background-image:url('assets/petal-111/calendar.webp')}
+.master-stats .master-art{background-image:url('assets/petal-111/stats.webp')}
+.master-art{background-position:center center!important;background-size:contain!important}
+.bottom-nav{height:12.55%}
+.bottom-nav .nav-item{margin:0 2% 0;min-height:0;touch-action:manipulation}
+#petalDateNumber{left:16.4%;top:30.6%;width:32.6%;height:12.2%;font-size:21.9cqw}
+#todayView #cycleDay,#todayView #prediction{left:54.1%;right:5%;width:auto}
+#todayView #cycleDay{top:26.9%;height:4.8%}
+#todayView #prediction{top:32.65%;height:8.3%;font-size:clamp(10px,5.05cqw,24px)}
+#petalDayRail{left:8.0%;top:47.05%;width:83.9%;height:5.6%}
+#todayView .today-period-controls{left:6.25%;top:56.15%;width:87.3%;height:8.55%;gap:4.3%}
+#todayView .petal-period-date{left:11%;top:45%;height:39%}
+#todayView #dailyDetailsOpen{top:65.45%;height:2.52%;left:32%;width:36%;margin:0}
+#todayView .flow-choices{left:14.2%;top:72.1%;width:71.9%;height:8.7%}
+#todayView .flow-choice:before{top:8%;height:46%}
+#todayView .flow-choice:not(:has(>span)):after{top:62%}
+#calendarView #monthLabel{left:16.5%;top:21.3%;width:19.5%;height:7.1%;font-size:clamp(10px,4.64cqw,20px)}
+#petalCalendarRound{right:16.0%;top:22.2%;width:18.4%;height:7.15%}
+#calendarView .month-arrow{left:7.8%;top:29.85%;width:13.2%;height:3.75%;font-size:0}
+#calendarView #nextMonth{left:auto;right:8.55%}
+#calendarView .calendar-grid{left:7.8%;right:7.55%;top:37.91%;height:21.15%;grid-template-rows:repeat(var(--petal-calendar-rows,5),minmax(0,1fr));background:repeating-linear-gradient(to right,#ccafb769 0 1px,transparent 1px 14.2857%),repeating-linear-gradient(to bottom,#ccafb769 0 1px,transparent 1px calc(100% / var(--petal-calendar-rows,5)))}
+#calendarView .calendar-day{font-size:clamp(10px,4.7cqw,19px)}
+#calendarView .calendar-day.fertile:not(.actual):not(.estimate)::before{background:radial-gradient(ellipse at center, #fff5ec 18%, #f3dbbd 79%);opacity:.78}
+#statsView .stats-summary .stat-card{top:31.85%;left:11%;width:34%;height:6%}
+#statsView .stats-summary .stat-card:nth-child(2){left:58.8%}
+#statsView #statsHistoryButton{left:12%;top:45.3%;width:76%;height:6.1%}
+#statsView #cycleChart{left:10.15%;top:53.9%;width:81.15%;height:18.65%}
+#statsView #cycleChart svg{width:100%;height:100%}
+#statsView #settingsBtn{top:79%;height:4.1%}
