@@ -1,0 +1,38 @@
+/* Center the complete text stack on each illustration's blank paper, not on
+   the outside bounds of the ribbon, ring, shadow and floral decoration. */
+#notesView #historyList .pb-history-row[data-tint]{
+  --petal-note-x:51%;
+  --petal-note-y:55.2%;
+  --petal-note-half-width:35%;
+  --petal-note-half-height:29%;
+}
+#notesView #historyList .pb-history-row[data-tint]:nth-child(4n+2){
+  --petal-note-x:49%;
+  --petal-note-y:54%;
+  --petal-note-half-width:36%;
+}
+#notesView #historyList .pb-history-row[data-tint]:nth-child(4n+3){
+  --petal-note-x:51%;
+  --petal-note-y:54%;
+  --petal-note-half-width:34%;
+}
+#notesView #historyList .pb-history-row[data-tint]:nth-child(4n+4){
+  --petal-note-x:49.7%;
+  --petal-note-y:54%;
+  --petal-note-half-width:34.5%;
+}
+#notesView #historyList .pb-history-row[data-tint] .pb-history-open .pb-history-dates{
+  top:calc(var(--petal-note-y) - var(--petal-note-half-height));
+  bottom:calc(100% - var(--petal-note-y) - var(--petal-note-half-height));
+  left:calc(var(--petal-note-x) - var(--petal-note-half-width));
+  right:calc(100% - var(--petal-note-x) - var(--petal-note-half-width));
+  height:auto;
+  width:auto;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+#notesView #historyList .pb-history-row[data-tint] .pb-history-dates > *{
+  max-width:100%;
+  min-width:0;
+}

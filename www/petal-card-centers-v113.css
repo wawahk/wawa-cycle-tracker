@@ -1,0 +1,39 @@
+/* The text stacks are centered against the writable interior of the approved
+   master, not the bounding box of each bow / lace / offset outer frame.
+   All dimensions are expressed in the exact 1224×2912 artwork coordinate space. */
+#petalDateNumber{
+  left:14.4%;width:33.3%;top:30.95%;height:11%;
+  align-items:center;justify-items:center;
+}
+#todayView #cycleDay,#todayView #prediction{
+  left:57.4%;right:8.4%;width:auto;
+  align-items:center;justify-content:center;text-align:center;
+}
+#todayView #cycleDay{top:26.65%;height:4.30%}
+#todayView #prediction{top:32.75%;height:8.65%}
+/* The silver divider belongs to the art. Center header and forecast on
+   their own painted rows, so changing line count cannot shift either row. */
+#todayView #cycleDay{display:flex;max-width:none}
+#todayView .petal-period-date{
+  left:8.5%;right:7.5%;top:48%;height:40%;margin:0;
+  display:grid;place-items:center;text-align:center;
+}
+#todayView .flow-choices{left:15%;width:70%;top:71.9%;height:8.95%}
+#todayView .flow-choice:not(:has(>span)):after{top:58.3%;height:28%;text-align:center}
+#calendarView #monthLabel,#petalCalendarRound{
+  position:absolute;box-sizing:border-box;min-width:0;gap:.4cqw;
+  padding:.3cqw .45cqw;margin:0;align-items:center;justify-content:center;
+  text-align:center;transform-origin:50% 50%;
+}
+#calendarView #monthLabel{top:21.64%;height:6.45%;left:18.45%;width:16.8%;right:auto}
+#petalCalendarRound{top:22.12%;height:6.40%;left:66.25%;width:16.60%;right:auto}
+#statsView .stats-summary .stat-card{
+  top:32.48%;height:4.83%;width:30.8%;left:13.2%;right:auto;
+  padding:0 1.45cqw;margin:0;justify-content:center;align-items:baseline;align-content:center;
+  gap:1.05cqw;
+}
+#statsView .stats-summary .stat-card:nth-child(2){left:58.85%}
+#statsView .stats-summary .stat-card{align-items:center}
+#statsView .stats-summary .stat-card small{transform:translateY(.36em)}
+#statsView #cycleChart{left:9.65%;width:81.15%;top:53.9%;height:18.65%;place-items:center}
+#statsView .pb-chart-empty{justify-self:center;align-self:center;text-align:center}
