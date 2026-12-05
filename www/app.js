@@ -536,7 +536,9 @@ function periodReminderPlan(){
  at.setHours(hour,minute,0,0);
  return {next,days,time,date,at,signature:JSON.stringify([at.toISOString(),next,Boolean(data.settings.hideDetails)])};
 }
-const calendarBellSVG='<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="petal-bell-shape" d="M3.15 11.5h9.7l-1.2-1.65V7a3.65 3.65 0 0 0-3.1-3.55V2.5a.55.55 0 0 0-1.1 0v.95A3.65 3.65 0 0 0 4.35 7v2.85L3.15 11.5Z"/><path d="M6.7 12.65a1.42 1.42 0 0 0 2.6 0"/></svg>';
+const calendarWarmReminderSVG="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 28 25\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M13.2 2.2h7.6v4.1h-7.6z\" fill=\"#d9b9e9\" stroke=\"#854b71\" stroke-width=\"1.5\"/><path d=\"M12.8 6.25c-2.9.6-5.2 3.9-5.2 6.7v4.2c0 3.4 3 5.8 5.9 5.8h7c3.5 0 6.1-2.85 6.1-5.8v-4.2c0-3.1-2.3-6.1-5.55-6.7Z\" fill=\"#eda9ca\" stroke=\"#854568\" stroke-width=\"1.7\"/><path d=\"M16.9 18.8c-2.45-1.66-4.25-2.74-4.25-4.36 0-2.45 3-3.05 4.25-.88 1.42-2.17 4.2-1.57 4.2.88 0 1.62-1.8 2.7-4.2 4.36Z\" fill=\"#fff2e2\" stroke=\"#965376\" stroke-width=\".85\"/><path d=\"M12.1 8.5c-.4-1.1-1.5-2.7-3.35-2.1-.7.22-.55 1.77.3 2.45.9.7 2.05.2 3.05-.35Zm0 0c.7-1.5 1.5-2.05 2.7-1.8.63.12.6 1.3.1 1.9-.6.65-1.7.4-2.8-.1Z\" fill=\"#fff0db\" stroke=\"#a56688\" stroke-width=\".95\"/></svg>";
+// Same approved bag silhouette, hollow until Android confirms it is scheduled.
+const calendarWarmReminderOutlineSVG=calendarWarmReminderSVG.replace(/fill="#[0-9a-f]{6}"/gi,'fill="none"');
 function reminderStatusFor(plan){
  return confirmedReminderSignature===plan.signature?'ตั้งแจ้งเตือนแล้ว':'วันเตือนตามที่ตั้งไว้ ยังไม่ได้ยืนยันการแจ้งเตือน';
 }
@@ -559,7 +561,7 @@ function renderCalendarReminder(){
  icon.dataset.confirmed=String(confirmedReminderSignature===plan.signature);
  icon.setAttribute('aria-hidden','true');
  icon.title=reminderStatusFor(plan);
- icon.innerHTML=calendarBellSVG;
+ icon.innerHTML=icon.dataset.confirmed==='true'?calendarWarmReminderSVG:calendarWarmReminderOutlineSVG;
  cell.append(icon);
 }
 function renderReminderDialog(key){
