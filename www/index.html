@@ -136,7 +136,7 @@
       <h2>ตั้งค่าและข้อมูล</h2>
       <section class="period-reminder-panel" aria-labelledby="reminderHeading">
         <h3 id="reminderHeading">แจ้งเตือนรอบเดือน</h3>
-        <label>แจ้งก่อนวันที่คาดว่าประจำเดือนจะมา (วัน)<input id="reminderDays" type="number" min="0" max="10" value="1"><small>0 = ปิดการแจ้งเตือน</small></label>
+        <label>แจ้งก่อนวันที่คาดว่าประจำเดือนจะมา (วัน)<input id="reminderDays" type="number" min="0" max="10" value="1"><small>ตั้งครั้งเดียวสำหรับรอบต่อ ๆ ไป · 0 = ปิดการแจ้งเตือน</small></label>
         <label>เวลาแจ้งเตือน<input id="reminderTime" type="time" value="09:00"></label>
         <label class="privacy-row"><input id="hideDetails" type="checkbox"><span>ซ่อนรายละเอียดรอบเดือนในการแจ้งเตือน</span></label>
         <p id="reminderStatus" role="status" aria-live="polite">กำลังตรวจการแจ้งเตือน…</p>
@@ -152,6 +152,6 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="local-notifications.bundle.js"></script>
-  <script src="app.js?v=120"></script>
+  <script src="app.js?v=121"></script>
 </body>
 </html>
