@@ -5,7 +5,7 @@
   height:auto;aspect-ratio:1224/2912;min-height:0;
 }
 body{display:grid;place-items:center}
-.master-today .master-art{background-image:url('assets/petal-111/today.webp')}
+.master-today .master-art{background-image:url('assets/petal-111/today.webp?v=116')}
 .master-calendar .master-art{background-image:url('assets/petal-111/calendar.webp')}
 .master-stats .master-art{background-image:url('assets/petal-111/stats.webp')}
 .master-art{background-position:center center!important;background-size:contain!important}
