@@ -35,3 +35,7 @@
 .daily-details-open:focus-visible,.flow-choice:focus-visible,.month-arrow:focus-visible,.nav-item:focus-visible{outline:2px solid #98436e;outline-offset:-3px}
 .app-dialog .secondary-btn[hidden]{display:none!important}
 @media (max-height:640px){.daily-details-open{min-height:21px}.month-arrow{min-height:100%}}
+
+/* Error feedback inside the native dialog top layer. */
+.period-form-status{margin:0;color:#873450;font-size:14px;line-height:1.45;text-align:center;overflow-wrap:anywhere}
+.period-form-status[hidden]{display:none!important}

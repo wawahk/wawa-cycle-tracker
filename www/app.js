@@ -53,8 +53,10 @@ function loadData(){
 function persist(){
  const raw=JSON.stringify(data);
  try{const current=localStorage.getItem(DATA_KEY);if(current&&current!==raw){try{if(validData(JSON.parse(current)))localStorage.setItem(BACKUP_KEY,current)}catch{}}
-  localStorage.setItem(DATA_KEY,raw);localStorage.setItem(RECOVERY_KEY,raw);
- }catch(error){console.error('Petal Cycle data save failed',error);toast('บันทึกข้อมูลไม่สำเร็จ กรุณาตรวจพื้นที่จัดเก็บในเครื่อง')}
+  localStorage.setItem(DATA_KEY,raw);
+  try{localStorage.setItem(RECOVERY_KEY,raw)}catch{}
+  return true;
+ }catch(error){console.error('Petal Cycle data save failed',error);toast('บันทึกข้อมูลไม่สำเร็จ กรุณาตรวจพื้นที่จัดเก็บในเครื่อง');return false}
 }
 function emptyLog(){return {period:false,flow:'',symptoms:[],moods:[],note:'',startDate:'',endDate:''}}
 function dayLog(key=selectedDate){return data.logs[key]||emptyLog()}
@@ -72,7 +74,7 @@ function effectiveCycleLength(){const measured=cycleIntervals().slice(-3).map(it
 function predictedStart(){const starts=cycleStarts();return starts.length?addDays(starts.at(-1),effectiveCycleLength()):null}
 function predictedStarts(count=10){const first=predictedStart();if(!first)return [];const cycle=effectiveCycleLength(),out=[];for(let i=0;i<count;i++)out.push(addDays(first,i*cycle));return out}
 function cycleEnd(start){
- const next=cycleStarts().find(date=>date>start);
+ const next=recordedStartKeys().find(date=>date>start);
  const ends=Object.values(data.logs).map(log=>log?.endDate).filter(date=>date&&date>=start&&(!next||date<next)).sort();return ends[0]||null;
 }
 function periodEstimateEnd(start){return addDays(start,configuredPeriodLength()-1)}
@@ -199,43 +201,72 @@ function renderSelectedPanel(){
  $('#selectedDayPanel').innerHTML=`<div class="selected-day-copy"><strong>${escapeHtml(formatDate(key,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</strong><span>${escapeHtml(status)}</span></div><button type="button" id="editSelected" aria-label="บันทึกวันประจำเดือน">${hasPeriod?'แก้ไขวัน':'บันทึกวัน'}</button>`;
 }
 function periodChoices(){
- const start=hasStartOn(selectedDate),end=hasEndOn(selectedDate);
+ const start=$('#startDate').value===selectedDate,end=$('#endDate').value===selectedDate;
  const row=(kind,label,active)=>`<div class="period-decision"><span>${label}</span><div class="decision-buttons"><button type="button" data-period-choice="${kind}" data-answer="yes" class="${active?'chosen':''}" aria-pressed="${active}">ใช่</button><button type="button" data-period-choice="${kind}" data-answer="no" class="${!active?'chosen':''}" aria-pressed="${!active}">ไม่</button></div></div>`;
  return row('start','ประจำเดือนเริ่มวันนี้?',start)+row('end','ประจำเดือนหมดวันนี้?',end);
 }
+function periodFormStatus(message=''){
+ const status=$('#periodFormStatus');status.textContent=message;status.hidden=!message;
+}
 function openPeriodDialog(key=selectedDate,noteKey=key){
- $('#periodDialog').dataset.noteKey=noteKey;
+ const dialog=$('#periodDialog');
+ dialog.dataset.noteKey=noteKey;
+ periodFormStatus();
  selectedDate=key;$('#periodDialogDate').textContent=formatDate(key,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- $('#periodDecisionDialog').innerHTML=periodChoices();$('#flowSelect').value=dayLog(key).flow||'';
+ $('#flowSelect').value=dayLog(key).flow||'';
  const editingStart=hasStartOn(key)?key:'';
  $('#periodRemove').hidden=!editingStart;
- $('#periodDialog').dataset.editingStart=editingStart;
+ dialog.dataset.editingStart=editingStart;
+ dialog.dataset.explicitStartNo='';
  $('#startDate').value=editingStart;
  $('#endDate').value=editingStart?actualEndForStart(editingStart)||(hasEndOn(key)?key:''):(hasEndOn(key)?key:'');
- $('#periodDialog').showModal();
+ dialog.dataset.originalEnd=$('#endDate').value;
+ $('#periodDecisionDialog').innerHTML=periodChoices();
+ dialog.showModal();
 }
 function replaceRecordedEnd(start,end,anchor){
- const next=cycleStarts().find(item=>item>start);
+ // Do not absorb the next recorded start, even if it is too close to
+ // count toward averages. An entry can be corrected on any date.
+ const next=recordedStartKeys().find(item=>item>start);
  for(const log of Object.values(data.logs))if(log?.endDate&&log.endDate>=start&&(!next||log.endDate<next))log.endDate='';
  anchor.endDate=end;anchor.startDate=start;anchor.period=true;
 }
-function savePeriodChoice(kind,yes){
- const key=selectedDate;
+function recordedStartKeys(){
+ return [...new Set(Object.values(data.logs).map(log=>log?.startDate).filter(key=>/^\d{4}-\d{2}-\d{2}$/.test(key||'')))].sort();
+}
+function editPeriodChoice(kind,yes){
+ const key=selectedDate,dialog=$('#periodDialog'),start=$('#startDate'),end=$('#endDate');
+ // Change the form only: Save is the single commit point. Closing
+ // the dialog must leave the stored calendar and any existing notes alone.
+ periodFormStatus();
  if(kind==='start'){
-  if(yes){const log=ensureLog(key);log.startDate=key;log.period=true}
-  else if(hasStartOn(key)){
-   for(const log of Object.values(data.logs))if(log?.startDate===key)log.startDate='';
-   const log=data.logs[key];if(log){log.period=false;log.flow=''}
+  dialog.dataset.explicitStartNo=yes?'':'yes';
+  if(yes){start.value=key}
+  else if(start.value===key){
+   start.value='';
+   if(dialog.dataset.editingStart===key){
+    if(end.value===dialog.dataset.originalEnd)end.value='';
+    $('#flowSelect').value='';
+   }
   }
  }else if(yes){
-  const start=cycleStarts().filter(item=>item<=key).at(-1);
-  if(!start){toast('กรุณาบันทึกวันเริ่มประจำเดือนก่อน');return false}
-  replaceRecordedEnd(start,key,ensureLog(start));
- }else for(const log of Object.values(data.logs))if(log?.endDate===key)log.endDate='';
- persist();refresh();syncPeriodReminder({requestPermission:true});
- if($('#periodDialog').open){$('#periodDialogDate').textContent=formatDate(key,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#periodDecisionDialog').innerHTML=periodChoices()}
- toast(yes?(kind==='start'?'บันทึกวันเริ่มแล้ว':'บันทึกวันหมดแล้ว'):(kind==='start'?'ยกเลิกวันเริ่มแล้ว':'ยกเลิกวันหมดแล้ว'));
- return true;
+  const startKey=start.value||recordedStartKeys().filter(item=>item<=key&&!(dialog.dataset.editingStart===item&&dialog.dataset.explicitStartNo==='yes')).at(-1);
+  if(!startKey||startKey>key){periodFormStatus('กรุณาเลือกวันเริ่มประจำเดือนก่อน');return}
+  start.value=startKey;
+  end.value=key;
+ }else if(end.value===key){end.value=''}
+ $('#periodDecisionDialog').innerHTML=periodChoices();
+}
+function detachPeriodStart(oldKey,replacement=''){
+ for(const [key,log] of Object.entries(data.logs)){
+  if(!log||log.startDate!==oldKey)continue;
+  if(key===oldKey){
+   // A period flag is removable without deleting the note, symptom or mood.
+   log.startDate='';log.endDate='';log.period=false;log.flow='';
+  }else{
+   log.startDate=replacement&&key>=replacement?replacement:'';
+  }
+ }
 }
 function startPeriod(key){
  if(hasStartOn(key)){toast('บันทึกวันเริ่มประจำเดือนวันนี้ไว้แล้ว');return}
@@ -388,7 +419,7 @@ function updateEndDate(key){
 
 document.addEventListener('click',event=>{
  const nav=event.target.closest('.nav-item');if(nav){setView(nav.dataset.view);return}
- const decision=event.target.closest('[data-period-choice]');if(decision){savePeriodChoice(decision.dataset.periodChoice,decision.dataset.answer==='yes');return}
+ const decision=event.target.closest('[data-period-choice]');if(decision){editPeriodChoice(decision.dataset.periodChoice,decision.dataset.answer==='yes');return}
  const flow=event.target.closest('.flow-choice');if(flow){recordFlow(dayKey(today),flow.dataset.flow);return}
  const detail=event.target.closest('.detail-choice');if(detail&&dailyDraft){const group=detail.dataset.detailGroup,list=dailyDraft[group]||[];dailyDraft[group]=list.includes(detail.dataset.value)?list.filter(item=>item!==detail.dataset.value):[...list,detail.dataset.value];renderDailyChoices();return}
  const calendarDay=event.target.closest('.calendar-day[data-date]');if(calendarDay){selectedDate=calendarDay.dataset.date;renderCalendar();openPeriodDialog(selectedDate);return}
@@ -414,20 +445,51 @@ $('#statsHistoryButton').addEventListener('click',()=>setView('notesView'));
 $('#selectedDailyNotes').addEventListener('click',()=>{const key=$('#periodDialog').dataset.noteKey||selectedDate;$('#periodDialog').close();openDailyDialog(key)});
 $('#periodRemove').addEventListener('click',()=>{const key=$('#periodDialog').dataset.editingStart;if(key&&removeCycle(key))$('#periodDialog').close()});
 $('#dailyRemove').addEventListener('click',()=>{if(!confirm('ลบบันทึกอาการ อารมณ์ และข้อความของวันนี้หรือไม่?'))return;const log=data.logs[selectedDate];if(log){log.note='';log.symptoms=[];log.moods=[];if(!log.period&&!log.flow&&!log.startDate&&!log.endDate)delete data.logs[selectedDate]}persist();$('#dailyDialog').close();dailyDraft=null;refresh();toast('ลบบันทึกแล้ว')});
-$('#endOnSelected').addEventListener('click',()=>{
- const start=$('#startDate').value||cycleStarts().filter(item=>item<=selectedDate).at(-1);
- if(!start||selectedDate<start){toast('กรุณาเลือกวันเริ่มประจำเดือนก่อน');return}
- $('#startDate').value=start;$('#endDate').value=selectedDate;
+$('#startDate').addEventListener('input',()=>{
+ periodFormStatus();
+ if($('#startDate').value===selectedDate)$('#periodDialog').dataset.explicitStartNo='';
+ $('#periodDecisionDialog').innerHTML=periodChoices();
 });
+$('#endDate').addEventListener('input',()=>{periodFormStatus();$('#periodDecisionDialog').innerHTML=periodChoices()});
+$('#endOnSelected').addEventListener('click',()=>editPeriodChoice('end',true));
 $('#periodDone').addEventListener('click',()=>{
+ const dialog=$('#periodDialog');if(!dialog.open)return;
+ periodFormStatus();
  const start=$('#startDate').value,end=$('#endDate').value,flow=$('#flowSelect').value;
- if(start&&end&&end<start){toast('วันหมดต้องไม่อยู่ก่อนวันเริ่ม');return}
- const editingStart=$('#periodDialog').dataset.editingStart||'';
- if(editingStart&&editingStart!==start){const old=data.logs[editingStart];if(old){old.startDate='';old.period=false;old.flow='';old.endDate=''}}
+ const key=selectedDate,editingStart=dialog.dataset.editingStart||'',originalEnd=dialog.dataset.originalEnd||'';
+ const removedStart=Boolean(editingStart&&editingStart!==start);
+ const startCandidates=recordedStartKeys().filter(k=>!(removedStart&&k===editingStart));
+ if(start&&end&&end<start){periodFormStatus('วันหมดต้องไม่อยู่ก่อนวันเริ่ม');return}
+ const anchorStart=end?(start||startCandidates.filter(k=>k<=end).at(-1)):'';
+ if(end&&!anchorStart){periodFormStatus('กรุณาเลือกวันเริ่มประจำเดือนก่อน');return}
+ if(flow&&dialog.dataset.explicitStartNo==='yes'&&!start){
+  const prior=startCandidates.filter(k=>k<key).at(-1),priorEnd=prior?actualEndForStart(prior):null;
+  if(!prior||(priorEnd?key>priorEnd:daysBetween(prior,key)>=configuredPeriodLength())){
+   periodFormStatus('วันนี้อยู่นอกรอบที่บันทึกไว้ โปรดเลือกปริมาณเป็นยังไม่ระบุ');return;
+  }
+ }
+ const previous=data;
+ data=JSON.parse(JSON.stringify(previous));
+ if(removedStart)detachPeriodStart(editingStart,start);
+ if(originalEnd&&originalEnd!==end){
+  for(const log of Object.values(data.logs))if(log?.endDate===originalEnd)log.endDate='';
+ }
  if(start){const anchor=ensureLog(start);anchor.startDate=start;anchor.period=true}
- if(end){const anchorStart=start||cycleStarts().filter(item=>item<=end).at(-1);if(!anchorStart){toast('กรุณาเลือกวันเริ่มประจำเดือนก่อน');return}replaceRecordedEnd(anchorStart,end,ensureLog(anchorStart))}
- if(flow){let cycle=cycleStarts().filter(item=>item<=selectedDate).at(-1),cycleEndValue=cycle?actualEndForStart(cycle):null;if(!cycle||(cycleEndValue&&selectedDate>cycleEndValue)){cycle=selectedDate;ensureLog(cycle).startDate=cycle}const log=ensureLog(selectedDate);log.flow=flow;log.period=true;log.startDate=log.startDate||cycle}
- delete $('#periodDialog').dataset.editingStart;persist();$('#periodDialog').close();refresh();syncPeriodReminder({requestPermission:true});toast('บันทึกรอบเดือนแล้ว');
+ if(end)replaceRecordedEnd(anchorStart,end,ensureLog(anchorStart));
+ if(flow){
+  // Keep observations on the selected day, tied to its actual start when
+  // possible; an explicit No must never silently re-create that day's start.
+  let cycle=recordedStartKeys().filter(k=>k<=key).at(-1);
+  const cycleEnd=cycle?actualEndForStart(cycle):null;
+  if(!cycle||(cycleEnd&&key>cycleEnd)){
+   if(dialog.dataset.explicitStartNo==='yes'){data=previous;periodFormStatus('กรุณาตรวจวันเริ่มหรือปริมาณประจำเดือนอีกครั้ง');return}
+   cycle=key;
+  }
+  const log=ensureLog(key);log.flow=flow;log.period=true;log.startDate=cycle;
+ }
+ if(!persist()){data=previous;periodFormStatus('บันทึกไม่สำเร็จ กรุณาตรวจพื้นที่จัดเก็บ แล้วกดบันทึกอีกครั้ง');return}
+ dialog.close();
+ refresh();syncPeriodReminder();toast('บันทึกรอบเดือนแล้ว');
 });
 $('#dailySave').addEventListener('click',()=>{
  if(!dailyDraft)return;dailyDraft.note=$('#noteText').value.trim();if(dailyDraft.note||dailyDraft.symptoms.length||dailyDraft.moods.length||dailyDraft.period||dailyDraft.startDate||dailyDraft.flow||dailyDraft.endDate)data.logs[selectedDate]=dailyDraft;else delete data.logs[selectedDate];

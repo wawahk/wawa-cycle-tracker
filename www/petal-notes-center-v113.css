@@ -36,3 +36,27 @@
   max-width:100%;
   min-width:0;
 }
+
+/* Notes copy on a real phone: use the writable interior for larger text,
+   without changing the artwork, stagger, or complete-stack centering. */
+#notesView #historyList .pb-history-row[data-tint]{
+  --petal-note-half-width:36.5%;
+}
+#notesView #historyList .pb-history-row[data-tint]:nth-child(4n+2){--petal-note-half-width:37.5%}
+#notesView #historyList .pb-history-row[data-tint]:nth-child(4n+3){--petal-note-half-width:35.5%}
+#notesView #historyList .pb-history-row[data-tint]:nth-child(4n+4){--petal-note-half-width:35.5%}
+#notesView .petal-history-range{
+  font-size:min(3.80cqw,15.7px);line-height:1.23;
+}
+#notesView .petal-history-flow{
+  font-size:min(3.39cqw,14.1px);line-height:1.24;
+}
+#notesView .pb-history-dates .petal-history-note{
+  font-size:min(3.24cqw,13.5px);line-height:1.31;
+}
+#notesView .pb-history-row.pb-history-note[data-tint] .pb-history-dates{
+  font-size:min(3.80cqw,15.7px);line-height:1.25;
+}
+#notesView .pb-history-note-text{
+  font-size:min(3.40cqw,14.1px);line-height:1.3;
+}
