@@ -40,3 +40,70 @@
   font-size:min(3.02cqw,12.75px);display:grid;place-items:center;
   text-align:center;white-space:nowrap;line-height:1.15;margin:0;padding:0;
 }
+
+/* Approved v120 Today number hierarchy and accessible Thai type. */
+#todayView .master-art{background-image:url(assets/petal-111/today.webp?v=120)}
+#todayView #petalBoardCaption{
+ position:absolute;left:16.5%;width:29.2%;top:27.94%;height:3.86%;
+ display:grid;place-items:center;text-align:center;
+ font-family:inherit;font-size:min(5.43cqw,22px);font-weight:700;
+ line-height:1.12;color:#773c58;white-space:nowrap;
+}
+#todayView #petalDateNumber[data-length="1"]>.petal-today-digit,
+#todayView #petalDateNumber>.petal-board-dash{
+ grid-column:1/-1;grid-row:1;width:60%;justify-self:center;
+}
+#todayView #petalDateNumber[data-length="1"] .petal-today-digit svg{height:100%;width:165%;max-width:none}
+#todayView #petalDateNumber>.petal-board-dash{font-size:min(12cqw,48px);text-align:center}
+#todayView #petalDateNumber[data-length="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#todayView #petalDateNumber[data-length="3"] .petal-today-digit svg{width:135%}
+#todayView #cycleDay{
+ font-size:min(4.19cqw,17.3px);font-weight:700;line-height:1.13;
+ top:26.85%;height:5.15%;text-wrap:balance;
+}
+#todayView #prediction{
+ font-size:min(4.43cqw,18.5px);font-weight:700;line-height:1.22;
+ top:33.25%;height:8.3%;gap:.65cqw;
+}
+#todayView #prediction>span+span{font-size:min(3.9cqw,16.5px)}
+#todayView #prediction.petal-today-active-status{gap:.15cqw;line-height:1.13}
+#todayView #prediction.petal-today-active-status>span{font-size:min(5.5cqw,22px);line-height:1.15;white-space:nowrap}
+#todayView .petal-period-title{
+ font-size:min(4.22cqw,17.6px);font-weight:700;
+}
+#todayView .petal-period-copy .petal-period-date{
+ font-size:min(4.0cqw,16.9px);line-height:1.12;
+}
+#todayView .petal-flow-title{font-size:min(4.45cqw,18.8px)}
+#todayView .flow-choice:not(:has(>span))::after,#todayView .flow-choice.selected:not(:has(>span))::after{
+ font-size:min(3.69cqw,15.5px);
+}
+
+/* Two equally legible forecast title lines, then a separate short date. */
+#todayView #prediction.petal-today-forecast-status{gap:.29cqw;line-height:1.04}
+#todayView #prediction.petal-today-forecast-status>span:not(:last-child){
+ font-size:min(5.5cqw,22px);line-height:1.07;white-space:nowrap;
+}
+#todayView #prediction.petal-today-forecast-status>span:last-child{
+ font-size:min(4.12cqw,17.2px);line-height:1.10;margin-top:.22cqw;
+}
+
+/* Larger reading sizes across every live label on Today; no baked artwork
+   or handset navigation is changed. Fit the long Thai header by lines. */
+#todayView #cycleDay{font-size:min(4.63cqw,19.5px);line-height:1.13}
+#todayView #prediction:not(.petal-today-active-status):not(.petal-today-forecast-status){
+ font-size:min(4.78cqw,20.25px);
+}
+#todayView #prediction:not(.petal-today-active-status):not(.petal-today-forecast-status)>span+span{
+ font-size:min(4.34cqw,18.25px);
+}
+#todayView #petalDayRail button{font-size:min(3.88cqw,16.6px)}
+#todayView #petalDayRail button[aria-current]{font-size:min(4.17cqw,17.8px)}
+#todayView .petal-period-copy{gap:.45cqw}
+#todayView .petal-period-title{font-size:min(4.83cqw,20.4px)}
+#todayView .petal-period-copy .petal-period-date{font-size:min(4.59cqw,19.6px)}
+#todayView #dailyDetailsOpen{font-size:min(3.23cqw,13.8px);line-height:1.13}
+#todayView .petal-flow-title{font-size:min(4.87cqw,20.55px)}
+#todayView .flow-choice:not(:has(>span))::after,#todayView .flow-choice.selected:not(:has(>span))::after{
+ font-size:min(4.18cqw,17.65px);
+}

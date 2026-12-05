@@ -16,17 +16,18 @@
   <link rel="stylesheet" href="petal-text-v112.css?v=115">
   <link rel="stylesheet" href="petal-card-centers-v113.css?v=113">
   <link rel="stylesheet" href="petal-notes-center-v113.css?v=114">
-  <link rel="stylesheet" href="petal-today-centers-v115.css?v=115">
+  <link rel="stylesheet" href="petal-today-centers-v115.css?v=120">
   <title>Petal Cycle</title>
 </head>
 <body>
   <main class="app-shell">
     <section id="todayView" class="view master-today active" aria-label="วันนี้">
       <div class="master-art" aria-hidden="true"></div>
-      <span id="petalDateNumber" aria-hidden="true"></span>
+      <span id="petalBoardCaption" aria-hidden="true"></span>
+      <span id="petalDateNumber" role="img"></span>
       <div id="petalDayRail" role="group" aria-label="วันที่ใกล้เคียง"></div>
       <section class="today-summary" aria-live="polite">
-        <span class="today-date pb-visually-hidden" id="todayDate"></span>
+        <span class="today-date pb-visually-hidden" id="todayDate" aria-hidden="true"></span>
         <span class="eyebrow pb-visually-hidden">รอบเดือนปัจจุบัน</span>
         <strong id="cycleDay">ยังไม่มีข้อมูล</strong>
         <span id="prediction" class="prediction"></span>
@@ -151,6 +152,6 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="local-notifications.bundle.js"></script>
-  <script src="app.js?v=119"></script>
+  <script src="app.js?v=120"></script>
 </body>
 </html>

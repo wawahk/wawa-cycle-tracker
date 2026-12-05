@@ -171,8 +171,14 @@ function renderToday(){
  const key=dayKey(today),latest=cycleStarts().filter(start=>start<=key).at(-1),end=latest?actualEndForStart(latest):null,next=predictedStart();
  const actualDay=latest?daysBetween(latest,key)+1:null,left=next?daysBetween(key,next):null;
  $('#todayDate').textContent=formatDate(key,{day:'numeric',month:'long'});
- const flipDate=String(today.getDate()).padStart(2,'0');
- $('#petalDateNumber').innerHTML='<span class="pb-visually-hidden">'+flipDate+'</span>'+[...flipDate].map(d=>`<span class="petal-today-digit">${petalDigits(d,true)}</span>`).join('');
+ const active=Boolean(latest&&(end?key<end:(actualDay<=configuredPeriodLength()||isActualDay(key))));
+ const endedToday=Boolean(end===key), board=active?actualDay:left===null?null:Math.max(0,left);
+ const boardLabel=active?'เริ่มมี':left===null?'รอบถัดไป':left<0?'เลยกำหนด (วัน)':'เหลืออีก';
+ const value=board===null?'—':String(left!==null&&left<0&&!active?Math.abs(left):board);
+ $('#petalBoardCaption').textContent=boardLabel;
+ $('#petalDateNumber').dataset.length=value.length;
+ $('#petalDateNumber').setAttribute('aria-label',active?'วันที่ '+value+' ของรอบเดือน':board===null?'ยังไม่มีข้อมูลรอบถัดไป':left<0?'เลยกำหนด '+value+' วัน':'อีก '+value+' วัน ถึงรอบถัดไป');
+ $('#petalDateNumber').innerHTML=value==='—'?'<span class="petal-board-dash">—</span>':'<span class="pb-visually-hidden">'+value+'</span>'+[...value].map(d=>'<span class="petal-today-digit">'+petalDigits(d,true)+'</span>').join('');
  $('#petalDayRail').innerHTML=Array.from({length:7},(_,index)=>{
    const day=addDays(key,index-3),label=formatDate(day,{weekday:'long',day:'numeric',month:'long'});
    return `<button type="button" data-petal-date="${day}" aria-label="${escapeHtml(label)}"${day===key?' aria-current="date"':''}>${fromKey(day).getDate()}</button>`;
@@ -180,8 +186,15 @@ function renderToday(){
  const shortDate=day=>day?formatDate(day,{day:'numeric',month:'short'}):'—';
  $('#petalStartDate').textContent=shortDate(latest);
  $('#petalEndDate').textContent=shortDate(end);
- $('#cycleDay').textContent=latest?(left<=0&&!isActualDay(key)?(left===0?'คาดว่ารอบเริ่มวันนี้':'เลยวันคาดการณ์'):`วันที่ ${actualDay} ของรอบ`):'ยังไม่มีบันทึกรอบเดือน';
- const predictions=left===null?['เริ่มบันทึก','เพื่อดูรอบถัดไป']:left>0?[`อีก ${left} วัน`,'จะมีประจำเดือน']:left===0?['คาดว่าเริ่มรอบ','วันนี้']:['เลยวันคาดการณ์',`${Math.abs(left)} วัน`];
+ $('#cycleDay').textContent='วันนี้ '+formatDate(key,{day:'numeric',month:'long'});
+ $('#prediction').classList.toggle('petal-today-active-status',active);
+ $('#prediction').classList.toggle('petal-today-forecast-status',!active&&!endedToday&&left!==null&&left>0);
+ const predictions=active?['กำลังมี','ประจำเดือน']
+  :endedToday?['สิ้นสุดรอบวันนี้','รอบหน้า '+shortDate(next)]
+  :left===null?['ยังไม่มีบันทึก','แตะวันเริ่มรอบ']
+  :left<0?['เลยวันคาดการณ์','ตรวจวันเริ่มรอบ']
+  :left===0?['คาดว่าวันนี้','ถึงรอบถัดไป']
+  :['คาดว่า','รอบถัดไป',shortDate(next)];
  $('#prediction').innerHTML=predictions.map(line=>'<span>'+escapeHtml(line)+'</span>').join('');
  const startedToday=hasStartOn(key),canEnd=Boolean(latest&&!end&&key>=latest);
  $('#startPeriodState').textContent=startedToday?'✓':'';
