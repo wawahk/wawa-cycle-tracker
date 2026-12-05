@@ -51,8 +51,8 @@
 #calendarView .petal-calendar-numeral svg{
   display:block;width:var(--petal-numeral-size);height:4.25cqw;
 }
-#calendarView #calendarGrid .calendar-day:is(.actual,.estimate,.fertile,.today,.selected)::before,
-#calendarView #calendarGrid .calendar-day:is(.actual,.estimate,.fertile,.today,.selected)::after{
+#calendarView #calendarGrid .calendar-day:is(.actual,.estimate,.fertile)::before,
+#calendarView #calendarGrid .calendar-day:is(.actual,.estimate,.fertile)::after{
   inset:50% auto auto 50%;translate:-50% -50%;
   width:87%;height:92%;max-width:9.5cqw;max-height:9.5cqw;
 }

@@ -189,7 +189,7 @@ function renderCalendar(){
  for(let day=1;day<=days;day++){
   const key=dayKey(new Date(year,month,day,12)),marks=dateMarks(key),classes=['calendar-day',marks.actual?'actual':'',marks.forecast?'estimate':'',marks.fertile?'fertile':'',marks.today?'today':'',key===selectedDate?'selected':''].filter(Boolean).join(' ');
   const aria=[formatDate(key,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),marks.actual?'ประจำเดือนจริง':'',marks.forecast?'คาดการณ์ประจำเดือน':'',marks.fertile?'ช่วงเจริญพันธุ์':''].filter(Boolean).join(' · ');
-  cells+=`<button type="button" class="${classes}" data-date="${key}" role="gridcell" aria-label="${escapeHtml(aria)}" aria-selected="${key===selectedDate}"><span class="pb-visually-hidden">${day}</span><span class="petal-calendar-numeral" aria-hidden="true">${petalDigits(day)}</span></button>`;
+  cells+=`<button type="button" class="${classes}" data-date="${key}" role="gridcell" aria-label="${escapeHtml(aria)}" aria-selected="${key===selectedDate}"${marks.today?' aria-current="date"':''}><span class="pb-visually-hidden">${day}</span><span class="petal-calendar-numeral" aria-hidden="true">${petalDigits(day)}</span></button>`;
  }
  const used=offset+days,rows=Math.max(4,Math.ceil(used/7));
  for(let i=used;i<rows*7;i++)cells+='<span class="calendar-empty" aria-hidden="true"></span>';
@@ -197,6 +197,7 @@ function renderCalendar(){
  renderSelectedPanel();
 }
 function renderSelectedPanel(){
+ if(!selectedDate){ $('#selectedDayPanel').replaceChildren();return; }
  const key=selectedDate,marks=dateMarks(key),status=daySummary(key),hasPeriod=marks.actual||marks.forecast;
  $('#selectedDayPanel').innerHTML=`<div class="selected-day-copy"><strong>${escapeHtml(formatDate(key,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</strong><span>${escapeHtml(status)}</span></div><button type="button" id="editSelected" aria-label="บันทึกวันประจำเดือน">${hasPeriod?'แก้ไขวัน':'บันทึกวัน'}</button>`;
 }
@@ -396,11 +397,12 @@ function renderDailyChoices(){
  for(const [selector,items,field] of [['#symptomChoices',SYMPTOMS,'symptoms'],['#moodChoices',MOODS,'moods']])$(selector).innerHTML=items.map(label=>`<button type="button" class="detail-choice ${dailyDraft?.[field]?.includes(label)?'selected':''}" data-detail-group="${field}" data-value="${label}" aria-pressed="${dailyDraft?.[field]?.includes(label)}">${label}</button>`).join('');
 }
 function openSettings(){
- $('#cycleLength').value=data.settings.cycleLength;$('#periodLength').value=data.settings.periodLength;$('#reminderDays').value=data.settings.reminderDays;$('#reminderTime').value=data.settings.reminderTime||'09:00';$('#hideDetails').checked=Boolean(data.settings.hideDetails);$('#settingsDialog').showModal();
+ $('#cycleLength').value=data.settings.cycleLength;$('#periodLength').value=data.settings.periodLength;$('#reminderDays').value=data.settings.reminderDays;$('#reminderTime').value=data.settings.reminderTime||'09:00';$('#hideDetails').checked=Boolean(data.settings.hideDetails);$('#settingsDialog').showModal();syncPeriodReminder();
 }
 function changeMonth(delta){
- const oldDay=fromKey(selectedDate).getDate(),month=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+delta,1,12),maxDay=new Date(month.getFullYear(),month.getMonth()+1,0,12).getDate();
- shownMonth=month;selectedDate=dayKey(new Date(month.getFullYear(),month.getMonth(),Math.min(oldDay,maxDay),12));renderCalendar();
+ // A date selection belongs to its real date, not the same day-number in a different month.
+ shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+delta,1,12);
+ selectedDate=null;renderCalendar();
 }
 function removeCycle(start){
  if(!confirm('ลบบันทึกรอบเดือนนี้หรือไม่?'))return;
@@ -495,9 +497,12 @@ $('#dailySave').addEventListener('click',()=>{
  if(!dailyDraft)return;dailyDraft.note=$('#noteText').value.trim();if(dailyDraft.note||dailyDraft.symptoms.length||dailyDraft.moods.length||dailyDraft.period||dailyDraft.startDate||dailyDraft.flow||dailyDraft.endDate)data.logs[selectedDate]=dailyDraft;else delete data.logs[selectedDate];
  persist();$('#dailyDialog').close();dailyDraft=null;refresh();toast('บันทึกวันนี้แล้ว');
 });
-$('#settingsSave').addEventListener('click',()=>{
- data.settings={cycleLength:clamp($('#cycleLength').value,15,60,28),periodLength:clamp($('#periodLength').value,1,15,5),reminderDays:clamp($('#reminderDays').value,0,10,1),reminderTime:$('#reminderTime').value||'09:00',hideDetails:$('#hideDetails').checked};
- persist();$('#settingsDialog').close();refresh();syncPeriodReminder({requestPermission:true});toast('บันทึกการตั้งค่าแล้ว');
+$('#settingsSave').addEventListener('click',async()=>{
+ const previous=data.settings;
+ data.settings={cycleLength:clamp($('#cycleLength').value,15,60,28),periodLength:clamp($('#periodLength').value,1,15,5),reminderDays:Math.trunc(clamp($('#reminderDays').value,0,10,1)),reminderTime:$('#reminderTime').value||'09:00',hideDetails:$('#hideDetails').checked};
+ if(!persist()){data.settings=previous;return}
+ $('#settingsDialog').close();refresh();
+ toast(await syncPeriodReminder({requestPermission:true}));
 });
 $('#exportBtn').addEventListener('click',()=>{
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=`petal-cycle-backup-${dayKey(today)}.json`;link.click();URL.revokeObjectURL(link.href);toast('ส่งออกข้อมูลสำรองแล้ว');
@@ -508,17 +513,46 @@ $('#importFile').addEventListener('change',async event=>{
 });
 
 const PERIOD_REMINDER_ID=26112601;
-async function syncPeriodReminder({requestPermission=false}={}){
- const plugin=window.PinkBearLocalNotifications;if(!plugin){if(requestPermission)toast('การแจ้งเตือนทำงานในแอป Petal Cycle บนโทรศัพท์');return}
- try{
-  const pending=await plugin.getPending();if(pending.notifications?.some(item=>item.id===PERIOD_REMINDER_ID))await plugin.cancel({notifications:[{id:PERIOD_REMINDER_ID}]});
-  const next=predictedStart(),reminderDays=Number(data.settings.reminderDays)||0;if(!next||reminderDays<=0)return;
-  const fireAt=fromKey(next);fireAt.setDate(fireAt.getDate()-reminderDays);const [hour,minute]=(data.settings.reminderTime||'09:00').split(':').map(Number);fireAt.setHours(hour||0,minute||0,0,0);
-  const now=new Date();if(fireAt<=now){if(dayKey(fireAt)===dayKey(now)&&next>=dayKey(now))fireAt.setTime(now.getTime()+60000);else return}
-  let permission=await plugin.checkPermissions();if(permission.display!=='granted'){if(!requestPermission)return;permission=await plugin.requestPermissions();if(permission.display!=='granted'){toast('กรุณาอนุญาตการแจ้งเตือนให้ Petal Cycle');return}}
-  const label=formatDate(next,{day:'numeric',month:'long'}),body=data.settings.hideDetails?'ใกล้ถึงวันรอบเดือนที่คาดการณ์ไว้':`คาดว่าประจำเดือนจะมา ${label}`;
-  await plugin.schedule({notifications:[{id:PERIOD_REMINDER_ID,title:'Petal Cycle · เตือนรอบเดือน',body,schedule:{at:fireAt},isExactNotification:false,autoCancel:true}]});
- }catch(error){console.error('Period reminder scheduling failed',error);if(requestPermission)toast('ตั้งการแจ้งเตือนไม่สำเร็จ กรุณาตรวจสิทธิ์แจ้งเตือน')}
+let reminderQueue=Promise.resolve();
+function syncPeriodReminder(options={}){
+ const status=$('#reminderStatus');
+ const task=reminderQueue.then(()=>applyPeriodReminder(options)).then(message=>{
+  status.textContent=message;return message;
+ }).catch(error=>{
+  console.error('Period reminder scheduling failed',error);
+  const message='ยังตั้งแจ้งเตือนไม่สำเร็จ กรุณาตรวจสิทธิ์แจ้งเตือนแล้วลองบันทึกอีกครั้ง';
+  status.textContent=message;return message;
+ });
+ reminderQueue=task;return task;
+}
+async function applyPeriodReminder({requestPermission=false}={}){
+ const plugin=window.PinkBearLocalNotifications,next=predictedStart(),days=Math.trunc(clamp(data.settings.reminderDays,0,10,1));
+ const time=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(data.settings.reminderTime)?data.settings.reminderTime:'09:00';
+ const readPending=async()=>plugin?(await plugin.getPending()).notifications?.find(item=>item.id===PERIOD_REMINDER_ID):null;
+ const drop=async existing=>{if(existing)await plugin.cancel({notifications:[{id:PERIOD_REMINDER_ID}]})};
+ if(days===0){await drop(await readPending());return 'ปิดแจ้งเตือนรอบเดือนแล้ว'}
+ if(!next){await drop(await readPending());return 'บันทึกวันเริ่มประจำเดือนก่อน แอปจึงจะคำนวณวันแจ้งเตือนได้'}
+ const date=addDays(next,-days),at=fromKey(date),[hour,minute]=time.split(':').map(Number),now=new Date();
+ at.setHours(hour,minute,0,0);
+ if(date<dayKey(now)){await drop(await readPending());return 'เลยวันแจ้งเตือนแล้ว หากมีรอบใหม่ให้บันทึกวันเริ่มล่าสุด'}
+ if(!plugin)return 'การแจ้งเตือนทำงานในแอป Android เท่านั้น';
+ let permission=await plugin.checkPermissions();
+ if(permission.display!=='granted'&&requestPermission)permission=await plugin.requestPermissions();
+ if(permission.display!=='granted'||(plugin.areEnabled&&!(await plugin.areEnabled()).value)){
+  await drop(await readPending());return 'ยังไม่ได้เปิดสิทธิ์แจ้งเตือน ให้เปิดสำหรับ Petal Cycle ในการตั้งค่ามือถือ';
+ }
+ // The past-time fallback applies only on the reminder date, never on the predicted start date.
+ const originalTime=at.toISOString(),signature=JSON.stringify([originalTime,next,Boolean(data.settings.hideDetails)]);
+ const existing=await readPending(),late=at<=now;
+ if(late)at.setTime(now.getTime()+60000);
+ const planned=late?'ตั้งแจ้งเตือนไว้ภายในวันนี้แล้ว':'ตั้งแจ้งเตือนไว้ '+formatDate(date,{day:'numeric',month:'long'})+' ประมาณ '+time+' น.';
+ if(existing?.extra?.reminderPlan===signature)return planned;
+ await drop(existing);
+ const label=formatDate(next,{day:'numeric',month:'long'}),body=data.settings.hideDetails?'ใกล้ถึงวันรอบเดือนที่คาดการณ์ไว้':`คาดว่าประจำเดือนจะมา ${label}`;
+ await plugin.schedule({notifications:[{id:PERIOD_REMINDER_ID,title:'Petal Cycle · เตือนรอบเดือน',body,schedule:{at,allowWhileIdle:true},extra:{reminderPlan:signature},isExactNotification:false,autoCancel:true}]});
+ const confirmed=await readPending();
+ if(confirmed?.extra?.reminderPlan!==signature)throw Error('Android did not confirm the pending reminder');
+ return planned;
 }
 
 function handleViewport(){
@@ -527,4 +561,5 @@ function handleViewport(){
 }
 if(window.visualViewport){window.visualViewport.addEventListener('resize',handleViewport);window.visualViewport.addEventListener('scroll',handleViewport)}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPeriodReminder()});
 refresh();syncPeriodReminder();
