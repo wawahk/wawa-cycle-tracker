@@ -21,6 +21,7 @@ let data=loadData();
 let selectedDate=dayKey(today);
 let shownMonth=new Date(today.getFullYear(),today.getMonth(),1,12);
 let dailyDraft=null;
+let confirmedReminderSignature=null;
 
 function validData(value){return value&&typeof value==='object'&&value.logs&&typeof value.logs==='object'&&value.settings&&typeof value.settings==='object'}
 function loadData(){
@@ -206,7 +207,7 @@ function renderCalendar(){
  const used=offset+days,rows=Math.max(4,Math.ceil(used/7));
  for(let i=used;i<rows*7;i++)cells+='<span class="calendar-empty" aria-hidden="true"></span>';
  const grid=$('#calendarGrid');grid.style.setProperty('--petal-calendar-rows',rows);grid.innerHTML=cells;
- renderSelectedPanel();
+ renderCalendarReminder();renderSelectedPanel();
 }
 function renderSelectedPanel(){
  if(!selectedDate){ $('#selectedDayPanel').replaceChildren();return; }
@@ -226,6 +227,7 @@ function openPeriodDialog(key=selectedDate,noteKey=key){
  dialog.dataset.noteKey=noteKey;
  periodFormStatus();
  selectedDate=key;$('#periodDialogDate').textContent=formatDate(key,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ renderReminderDialog(key);
  $('#flowSelect').value=dayLog(key).flow||'';
  const editingStart=hasStartOn(key)?key:'';
  $('#periodRemove').hidden=!editingStart;
@@ -526,26 +528,69 @@ $('#importFile').addEventListener('change',async event=>{
 
 const PERIOD_REMINDER_ID=26112601;
 let reminderQueue=Promise.resolve();
+function periodReminderPlan(){
+ const next=predictedStart(),days=Math.trunc(clamp(data.settings.reminderDays,0,10,1));
+ if(!next||!days)return null;
+ const time=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(data.settings.reminderTime)?data.settings.reminderTime:'09:00';
+ const date=addDays(next,-days),at=fromKey(date),[hour,minute]=time.split(':').map(Number);
+ at.setHours(hour,minute,0,0);
+ return {next,days,time,date,at,signature:JSON.stringify([at.toISOString(),next,Boolean(data.settings.hideDetails)])};
+}
+const calendarBellSVG='<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="petal-bell-shape" d="M3.15 11.5h9.7l-1.2-1.65V7a3.65 3.65 0 0 0-3.1-3.55V2.5a.55.55 0 0 0-1.1 0v.95A3.65 3.65 0 0 0 4.35 7v2.85L3.15 11.5Z"/><path d="M6.7 12.65a1.42 1.42 0 0 0 2.6 0"/></svg>';
+function reminderStatusFor(plan){
+ return confirmedReminderSignature===plan.signature?'ตั้งแจ้งเตือนแล้ว':'วันเตือนตามที่ตั้งไว้ ยังไม่ได้ยืนยันการแจ้งเตือน';
+}
+function renderCalendarReminder(){
+ const grid=$('#calendarGrid');
+ if(!grid)return;
+ for(const node of grid.querySelectorAll('[data-reminder-label]')){
+  node.setAttribute('aria-label',node.dataset.reminderLabel);
+  delete node.dataset.reminderLabel;
+  node.querySelector('.petal-calendar-bell')?.remove();
+ }
+ const plan=periodReminderPlan();
+ if(!plan||plan.date<dayKey(new Date()))return;
+ const cell=grid.querySelector(`[data-date="${plan.date}"]`);
+ if(!cell)return;
+ cell.dataset.reminderLabel=cell.getAttribute('aria-label')||'';
+ cell.setAttribute('aria-label',cell.dataset.reminderLabel+' · '+reminderStatusFor(plan)+' · ก่อน '+plan.days+' วัน');
+ const icon=document.createElement('span');
+ icon.className='petal-calendar-bell';
+ icon.dataset.confirmed=String(confirmedReminderSignature===plan.signature);
+ icon.setAttribute('aria-hidden','true');
+ icon.title=reminderStatusFor(plan);
+ icon.innerHTML=calendarBellSVG;
+ cell.append(icon);
+}
+function renderReminderDialog(key){
+ const el=$('#calendarReminderDetails'),plan=periodReminderPlan();
+ const show=Boolean(plan&&plan.date===key&&key>=dayKey(new Date()));
+ el.hidden=!show;
+ el.textContent=show?`${reminderStatusFor(plan)} · ล่วงหน้า ${plan.days} วัน ประมาณ ${plan.time} น.`:'';
+}
 function syncPeriodReminder(options={}){
  const status=$('#reminderStatus');
- const task=reminderQueue.then(()=>applyPeriodReminder(options)).then(message=>{
-  status.textContent=message;return message;
- }).catch(error=>{
+ const show=message=>{
+  status.textContent=message;
+  renderCalendarReminder();
+  if($('#periodDialog').open)renderReminderDialog(selectedDate);
+  return message;
+ };
+ const task=reminderQueue.then(()=>applyPeriodReminder(options)).then(show).catch(error=>{
+  confirmedReminderSignature=null;
   console.error('Period reminder scheduling failed',error);
-  const message='ยังตั้งแจ้งเตือนไม่สำเร็จ กรุณาตรวจสิทธิ์แจ้งเตือนแล้วลองบันทึกอีกครั้ง';
-  status.textContent=message;return message;
+  return show('ยังตั้งแจ้งเตือนไม่สำเร็จ กรุณาตรวจสิทธิ์แจ้งเตือนแล้วลองบันทึกอีกครั้ง');
  });
  reminderQueue=task;return task;
 }
 async function applyPeriodReminder({requestPermission=false}={}){
- const plugin=window.PinkBearLocalNotifications,next=predictedStart(),days=Math.trunc(clamp(data.settings.reminderDays,0,10,1));
- const time=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(data.settings.reminderTime)?data.settings.reminderTime:'09:00';
+ const plugin=window.PinkBearLocalNotifications,plan=periodReminderPlan(),days=Math.trunc(clamp(data.settings.reminderDays,0,10,1));
+ confirmedReminderSignature=null;
  const readPending=async()=>plugin?(await plugin.getPending()).notifications?.find(item=>item.id===PERIOD_REMINDER_ID):null;
  const drop=async existing=>{if(existing)await plugin.cancel({notifications:[{id:PERIOD_REMINDER_ID}]})};
  if(days===0){await drop(await readPending());return 'ปิดแจ้งเตือนรอบเดือนแล้ว'}
- if(!next){await drop(await readPending());return 'บันทึกวันเริ่มประจำเดือนก่อน แอปจึงจะคำนวณวันแจ้งเตือนได้'}
- const date=addDays(next,-days),at=fromKey(date),[hour,minute]=time.split(':').map(Number),now=new Date();
- at.setHours(hour,minute,0,0);
+ if(!plan){await drop(await readPending());return 'บันทึกวันเริ่มประจำเดือนก่อน แอปจึงจะคำนวณวันแจ้งเตือนได้'}
+ const {next,time,date,at,signature}=plan,now=new Date();
  if(date<dayKey(now)){await drop(await readPending());return 'เลยวันแจ้งเตือนแล้ว หากมีรอบใหม่ให้บันทึกวันเริ่มล่าสุด'}
  if(!plugin)return 'การแจ้งเตือนทำงานในแอป Android เท่านั้น';
  let permission=await plugin.checkPermissions();
@@ -554,17 +599,16 @@ async function applyPeriodReminder({requestPermission=false}={}){
   await drop(await readPending());return 'ยังไม่ได้เปิดสิทธิ์แจ้งเตือน ให้เปิดสำหรับ Petal Cycle ในการตั้งค่ามือถือ';
  }
  // The past-time fallback applies only on the reminder date, never on the predicted start date.
- const originalTime=at.toISOString(),signature=JSON.stringify([originalTime,next,Boolean(data.settings.hideDetails)]);
  const existing=await readPending(),late=at<=now;
  if(late)at.setTime(now.getTime()+60000);
  const planned=late?'ตั้งแจ้งเตือนไว้ภายในวันนี้แล้ว':'ตั้งแจ้งเตือนไว้ '+formatDate(date,{day:'numeric',month:'long'})+' ประมาณ '+time+' น.';
- if(existing?.extra?.reminderPlan===signature)return planned;
+ if(existing?.extra?.reminderPlan===signature){confirmedReminderSignature=signature;return planned;}
  await drop(existing);
  const label=formatDate(next,{day:'numeric',month:'long'}),body=data.settings.hideDetails?'ใกล้ถึงวันรอบเดือนที่คาดการณ์ไว้':`คาดว่าประจำเดือนจะมา ${label}`;
  await plugin.schedule({notifications:[{id:PERIOD_REMINDER_ID,title:'Petal Cycle · เตือนรอบเดือน',body,schedule:{at,allowWhileIdle:true},extra:{reminderPlan:signature},isExactNotification:false,autoCancel:true}]});
  const confirmed=await readPending();
  if(confirmed?.extra?.reminderPlan!==signature)throw Error('Android did not confirm the pending reminder');
- return planned;
+ confirmedReminderSignature=signature;return planned;
 }
 
 function handleViewport(){
