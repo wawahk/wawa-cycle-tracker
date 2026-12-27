@@ -1,4 +1,4 @@
-package com.wawa.cyclebuddy;
+package com.wawa.cyclebuddy.recovery;
 
 import java.util.Calendar;
 import java.util.TimeZone;

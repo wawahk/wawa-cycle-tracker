@@ -1,6 +1,6 @@
 {
-  "appId": "com.wawa.cyclebuddy",
-  "appName": "Petal Cycle",
+  "appId": "com.wawa.cyclebuddy.recovery",
+  "appName": "Petal Cycle รุ่นใหม่",
   "webDir": "www",
   "bundledWebRuntime": false,
   "plugins": {

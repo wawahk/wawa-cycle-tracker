@@ -1,4 +1,4 @@
-package com.wawa.cyclebuddy;
+package com.wawa.cyclebuddy.recovery;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;

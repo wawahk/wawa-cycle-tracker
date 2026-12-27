@@ -1,4 +1,4 @@
-package com.wawa.cyclebuddy;
+package com.wawa.cyclebuddy.recovery;
 
 import android.Manifest;
 import android.app.AlarmManager;
@@ -20,7 +20,7 @@ import java.util.TimeZone;
 import java.util.UUID;
 
 public final class PeriodReminderReceiver extends BroadcastReceiver {
-    static final String FIRE="com.wawa.cyclebuddy.PERIOD_REMINDER";
+    static final String FIRE="com.wawa.cyclebuddy.recovery.PERIOD_REMINDER";
     static final String PREF="petal_rolling_period_alert";
     static final String CHANNEL="petal_period_reminders";
     static final int REQUEST=26112602, NOTIFICATION=26112602;

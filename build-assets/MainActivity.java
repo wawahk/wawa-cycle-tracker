@@ -1,4 +1,4 @@
-package com.wawa.cyclebuddy;
+package com.wawa.cyclebuddy.recovery;
 
 import android.content.res.Configuration;
 import android.os.Bundle;
@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(PetalRemindersPlugin.class);
+        registerPlugin(PetalBackupPlugin.class);
         super.onCreate(savedInstanceState);
     }
 

@@ -4,8 +4,8 @@ from xml.etree import ElementTree as ET
 
 main = Path('android/app/src/main')
 src = Path('build-assets')
-java = main/'java/com/wawa/cyclebuddy'
-for name in ('MainActivity.java','PeriodRule.java','PeriodReminderReceiver.java','PetalRemindersPlugin.java'):
+java = main/'java/com/wawa/cyclebuddy/recovery'
+for name in ('MainActivity.java','PeriodRule.java','PeriodReminderReceiver.java','PetalRemindersPlugin.java','PetalBackupPlugin.java'):
     copyfile(src/name, java/name)
 drawable=main/'res/drawable'
 drawable.mkdir(exist_ok=True)
@@ -20,7 +20,7 @@ for name in ('android.permission.RECEIVE_BOOT_COMPLETED','android.permission.POS
     if not any(el.get(a+'name')==name for el in root.findall('uses-permission')):
         root.insert(0,ET.Element('uses-permission',{a+'name':name}))
 app=root.find('application')
-name='com.wawa.cyclebuddy.PeriodReminderReceiver'
+name='com.wawa.cyclebuddy.recovery.PeriodReminderReceiver'
 assert app is not None and not any(e.get(a+'name')==name for e in app.findall('receiver'))
 receiver=ET.SubElement(app,'receiver',{a+'name':name,a+'exported':'false'})
 filters=ET.SubElement(receiver,'intent-filter')
